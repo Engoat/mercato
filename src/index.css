@@ -142,9 +142,7 @@ button:disabled {
 /* The sticker, once stuck: full colour, a white border, tilted a little, as stuck by hand. */
 .sticker {
   border: 0.32cqw solid #fff;
-  background:
-    linear-gradient(155deg, rgb(255 255 255 / 0.28), transparent 45%),
-    var(--league);
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.28), transparent 45%), var(--league);
   color: var(--on-league, #fff);
   transform: rotate(var(--tilt, 0deg));
   box-shadow: 0 0.35cqw 0.8cqw rgb(0 0 0 / 0.35);
@@ -168,7 +166,17 @@ button:disabled {
 
 /* Stadiums and suppliers are the shiny stickers ("brillantes"). */
 .sticker.foil {
-  background: linear-gradient(120deg, #c9d3dd 0%, #f6f8fb 22%, #b8c7e6 38%, #f1e3f3 52%, #c9e7df 66%, #f6f8fb 80%, #aebbc9 100%) 0 0 / 220% 220%;
+  background: linear-gradient(
+      120deg,
+      #c9d3dd 0%,
+      #f6f8fb 22%,
+      #b8c7e6 38%,
+      #f1e3f3 52%,
+      #c9e7df 66%,
+      #f6f8fb 80%,
+      #aebbc9 100%
+    )
+    0 0 / 220% 220%;
   color: var(--color-ink);
   animation:
     stick 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both,
@@ -267,15 +275,50 @@ button:disabled {
   overflow: hidden;
   color: #fff;
   clip-path: polygon(
-    0 4%, 6% 0, 12% 4%, 18% 0, 24% 4%, 30% 0, 36% 4%, 42% 0, 48% 4%, 54% 0, 60% 4%, 66% 0, 72% 4%, 78% 0, 84% 4%, 90% 0, 96% 4%, 100% 0,
-    100% 96%, 94% 100%, 88% 96%, 82% 100%, 76% 96%, 70% 100%, 64% 96%, 58% 100%, 52% 96%, 46% 100%, 40% 96%, 34% 100%, 28% 96%, 22% 100%, 16% 96%, 10% 100%, 4% 96%, 0 100%
+    0 4%,
+    6% 0,
+    12% 4%,
+    18% 0,
+    24% 4%,
+    30% 0,
+    36% 4%,
+    42% 0,
+    48% 4%,
+    54% 0,
+    60% 4%,
+    66% 0,
+    72% 4%,
+    78% 0,
+    84% 4%,
+    90% 0,
+    96% 4%,
+    100% 0,
+    100% 96%,
+    94% 100%,
+    88% 96%,
+    82% 100%,
+    76% 96%,
+    70% 100%,
+    64% 96%,
+    58% 100%,
+    52% 96%,
+    46% 100%,
+    40% 96%,
+    34% 100%,
+    28% 96%,
+    22% 100%,
+    16% 96%,
+    10% 100%,
+    4% 96%,
+    0 100%
   );
 }
 .packet::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.4) 45%, transparent 60%) 0 0 / 250% 100%;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.4) 45%, transparent 60%) 0 0 / 250%
+    100%;
   animation: glint 4.5s ease-in-out infinite;
 }
 @keyframes glint {

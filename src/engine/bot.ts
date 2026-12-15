@@ -28,7 +28,8 @@ function assetMove(state: GameState, player: PlayerId, rng: Rng, appetite: numbe
   const cash = state.players[player].cash;
   if (buildable.length && rng() < appetite && cash > 300) return { t: "build", space: pick(buildable, rng)! };
   const unmortgage = spaces.filter((space) => unmortgageError(state, player, space) === null);
-  if (unmortgage.length && rng() < appetite / 2 && cash > 500) return { t: "unmortgage", space: pick(unmortgage, rng)! };
+  if (unmortgage.length && rng() < appetite / 2 && cash > 500)
+    return { t: "unmortgage", space: pick(unmortgage, rng)! };
   const loan = state.loans.find((l) => l.borrower === player && cash > l.due + 200);
   if (loan && rng() < 0.3) return { t: "repayLoan", loanId: loan.id };
 
@@ -36,19 +37,47 @@ function assetMove(state: GameState, player: PlayerId, rng: Rng, appetite: numbe
   const other = pick(others, rng);
   if (other !== undefined && rng() < 0.04) {
     // sell shares of one of its built clubs
-    const club = spaces.find((space) => BOARD[space].kind === "club" && sharesTotal(state.holdings[space]) < CONFIG.maxSharesTotal);
+    const club = spaces.find(
+      (space) => BOARD[space].kind === "club" && sharesTotal(state.holdings[space]) < CONFIG.maxSharesTotal,
+    );
     if (club !== undefined && state.players[other].cash > 100) {
       const room = CONFIG.maxSharesTotal - sharesTotal(state.holdings[club]);
       const pct = 1 + Math.floor(rng() * room);
-      return { t: "propose", offer: { t: "shares", from: player, to: other, seller: player, buyer: other, space: club, pct, price: Math.min(state.players[other].cash, pct * 5) } };
+      return {
+        t: "propose",
+        offer: {
+          t: "shares",
+          from: player,
+          to: other,
+          seller: player,
+          buyer: other,
+          space: club,
+          pct,
+          price: Math.min(state.players[other].cash, pct * 5),
+        },
+      };
     }
   }
   if (other !== undefined && rng() < 0.03 && cash > 200) {
     const amount = 10 + Math.floor(rng() * (cash / 4));
-    return { t: "propose", offer: { t: "loan", from: player, to: other, lender: player, borrower: other, amount, rate: Math.floor(rng() * 30), turns: 1 + Math.floor(rng() * 8) } };
+    return {
+      t: "propose",
+      offer: {
+        t: "loan",
+        from: player,
+        to: other,
+        lender: player,
+        borrower: other,
+        amount,
+        rate: Math.floor(rng() * 30),
+        turns: 1 + Math.floor(rng() * 8),
+      },
+    };
   }
   if (other !== undefined && rng() < 0.02) {
-    const mine = spaces.filter((space) => mortgageError(state, player, space) === null || state.holdings[space].mortgaged);
+    const mine = spaces.filter(
+      (space) => mortgageError(state, player, space) === null || state.holdings[space].mortgaged,
+    );
     const theirs = owned(state, other).filter((space) => !state.holdings[space].level);
     const give = pick(mine, rng);
     const get = pick(theirs, rng);
@@ -95,7 +124,19 @@ export function botAction(state: GameState, rng: Rng): Action | null {
       const owed = state.obligations[0];
       const missing = owed.splits.reduce((sum, split) => sum + split.amount, 0) - me.cash;
       if (missing > 0 && missing <= state.players[lender].cash)
-        return { t: "propose", offer: { t: "loan", from: who, to: lender, lender, borrower: who, amount: missing, rate: 20, turns: 5 } };
+        return {
+          t: "propose",
+          offer: {
+            t: "loan",
+            from: who,
+            to: lender,
+            lender,
+            borrower: who,
+            amount: missing,
+            rate: 20,
+            turns: 5,
+          },
+        };
     }
     return { t: "bankrupt" };
   }

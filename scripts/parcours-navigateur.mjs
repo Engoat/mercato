@@ -9,7 +9,18 @@ const OUT = process.argv[2];
 const URL = "http://localhost:4178/";
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const profile = mkdtempSync(join(tmpdir(), "fp-edge-"));
-const edge = spawn(EDGE, ["--headless=new", "--remote-debugging-port=9333", `--user-data-dir=${profile}`, "--window-size=1600,1000", "--no-first-run", "about:blank"], { stdio: "ignore" });
+const edge = spawn(
+  EDGE,
+  [
+    "--headless=new",
+    "--remote-debugging-port=9333",
+    `--user-data-dir=${profile}`,
+    "--window-size=1600,1000",
+    "--no-first-run",
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let targets;
@@ -32,8 +43,12 @@ ws.onmessage = (event) => {
     pending.get(msg.id)(msg);
     pending.delete(msg.id);
   }
-  if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text);
-  if (msg.method === "Runtime.consoleAPICalled" && (msg.params.type === "error" || msg.params.type === "warning"))
+  if (msg.method === "Runtime.exceptionThrown")
+    errors.push(msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text);
+  if (
+    msg.method === "Runtime.consoleAPICalled" &&
+    (msg.params.type === "error" || msg.params.type === "warning")
+  )
     errors.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
 };
 const send = (method, params = {}) =>
@@ -53,7 +68,12 @@ const shot = async (name) => {
 };
 await send("Runtime.enable");
 await send("Page.enable");
-await send("Emulation.setDeviceMetricsOverride", { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false });
+await send("Emulation.setDeviceMetricsOverride", {
+  width: 1600,
+  height: 1000,
+  deviceScaleFactor: 1,
+  mobile: false,
+});
 
 const HELPERS = `
 window.__btn = (text, exact) => [...document.querySelectorAll("button")].find(b => !b.disabled && (exact ? b.textContent.trim() === text : b.textContent.includes(text)));
@@ -78,7 +98,9 @@ await go();
 await evaluate(`localStorage.clear()`);
 await go();
 await click("Ajouter un joueur");
-await evaluate(`[...document.querySelectorAll('input[aria-label^="Nom du joueur"]')].forEach((el, i) => __set(el, ["Zidane", "Mbappé", "Henry"][i]))`);
+await evaluate(
+  `[...document.querySelectorAll('input[aria-label^="Nom du joueur"]')].forEach((el, i) => __set(el, ["Zidane", "Mbappé", "Henry"][i]))`,
+);
 await sleep(200);
 await shot("01-accueil");
 await click("Coup d'envoi");
@@ -120,7 +142,9 @@ log("tours animés", JSON.stringify(counts));
 await shot("04-milieu");
 
 // fast mode for the rest
-await evaluate(`[...document.querySelectorAll("label")].find(l => l.textContent.includes("Vitesse rapide")).querySelector("input").click()`);
+await evaluate(
+  `[...document.querySelectorAll("label")].find(l => l.textContent.includes("Vitesse rapide")).querySelector("input").click()`,
+);
 for (let i = 0; i < 120; i++) {
   const what = await step();
   counts[what] = (counts[what] ?? 0) + 1;
@@ -131,7 +155,9 @@ await shot("05-apres-160-actions");
 
 // ---------------------------------------------------------------- scripted scenario on a prepared state
 const prepare = async (fn) => {
-  await evaluate(`(() => { const s = __save(); (${fn})(s); localStorage.setItem("mercato.partie", JSON.stringify(s)); })()`);
+  await evaluate(
+    `(() => { const s = __save(); (${fn})(s); localStorage.setItem("mercato.partie", JSON.stringify(s)); })()`,
+  );
   await go();
   await click("Reprendre la partie");
   await sleep(400);
@@ -149,7 +175,9 @@ await prepare(`(s) => {
 await click("Propriétés");
 await sleep(300);
 for (let i = 0; i < 10; i++) {
-  await evaluate(`(() => { const b = [...document.querySelectorAll("[role=dialog] button")].filter(b => !b.disabled && /^\\+ (Centre|Stade NG)/.test(b.textContent.trim())); b[0]?.click(); })()`);
+  await evaluate(
+    `(() => { const b = [...document.querySelectorAll("[role=dialog] button")].filter(b => !b.disabled && /^\\+ (Centre|Stade NG)/.test(b.textContent.trim())); b[0]?.click(); })()`,
+  );
   await sleep(120);
 }
 await shot("06-constructions");
@@ -160,9 +188,13 @@ await evaluate(`document.querySelector('[aria-label="Fermer"]').click()`);
 // trade: player 0 gives 200 M€ for Bernabéu
 await click("Échange");
 await sleep(300);
-await evaluate(`(() => { const d = document.querySelector("[role=dialog]"); __set(d.querySelector("select"), 2); })()`);
+await evaluate(
+  `(() => { const d = document.querySelector("[role=dialog]"); __set(d.querySelector("select"), 2); })()`,
+);
 await sleep(200);
-await evaluate(`(() => { const d = document.querySelector("[role=dialog]"); const inputs = d.querySelectorAll('input[type=number]'); __set(inputs[0], 200); const box = [...d.querySelectorAll("label")].find(l => l.textContent.includes("Santiago")); box.querySelector("input").click(); })()`);
+await evaluate(
+  `(() => { const d = document.querySelector("[role=dialog]"); const inputs = d.querySelectorAll('input[type=number]'); __set(inputs[0], 200); const box = [...d.querySelectorAll("label")].find(l => l.textContent.includes("Santiago")); box.querySelector("input").click(); })()`,
+);
 await sleep(200);
 await shot("07-echange");
 await click("Proposer à");
@@ -174,7 +206,9 @@ log("Bernabéu à", await evaluate(`__save().holdings[5].owner`));
 // loan: player 0 lends 300 at 10 % over 3 turns to player 1
 await click("Prêts");
 await sleep(300);
-await evaluate(`(() => { const d = document.querySelector("[role=dialog]"); __set(d.querySelector("select"), 1); const n = d.querySelectorAll('input[type=number]'); __set(n[0], 300); __set(n[1], 10); __set(n[2], 3); })()`);
+await evaluate(
+  `(() => { const d = document.querySelector("[role=dialog]"); __set(d.querySelector("select"), 1); const n = d.querySelectorAll('input[type=number]'); __set(n[0], 300); __set(n[1], 10); __set(n[2], 3); })()`,
+);
 await sleep(200);
 await shot("09-pret");
 await click("Proposer à");
@@ -184,9 +218,13 @@ log("prêts", JSON.stringify(await evaluate(`__save().loans`)));
 // shares: player 0 sells 30 % of Real Madrid to player 1 for 150
 await click("Parts");
 await sleep(300);
-await evaluate(`(() => { const d = document.querySelector("[role=dialog]"); const sel = d.querySelectorAll("select"); __set(sel[0], 39); })()`);
+await evaluate(
+  `(() => { const d = document.querySelector("[role=dialog]"); const sel = d.querySelectorAll("select"); __set(sel[0], 39); })()`,
+);
 await sleep(200);
-await evaluate(`(() => { const d = document.querySelector("[role=dialog]"); const sel = d.querySelectorAll("select"); __set(sel[2], 1); const n = d.querySelectorAll('input[type=number]'); __set(n[0], 30); __set(n[1], 150); })()`);
+await evaluate(
+  `(() => { const d = document.querySelector("[role=dialog]"); const sel = d.querySelectorAll("select"); __set(sel[2], 1); const n = d.querySelectorAll('input[type=number]'); __set(n[0], 30); __set(n[1], 150); })()`,
+);
 await sleep(200);
 await shot("10-parts");
 await click("Proposer à");
@@ -201,14 +239,23 @@ await shot("11-dette");
 log("phase après loyer", JSON.stringify(await evaluate(`[__save().phase, __save().obligations]`)));
 await click("Mes propriétés");
 await sleep(300);
-await evaluate(`(() => { const b = [...document.querySelectorAll("[role=dialog] button")].find(b => !b.disabled && b.textContent.includes("Hypothéquer")); b?.click(); })()`);
+await evaluate(
+  `(() => { const b = [...document.querySelectorAll("[role=dialog] button")].find(b => !b.disabled && b.textContent.includes("Hypothéquer")); b?.click(); })()`,
+);
 await sleep(300);
 await evaluate(`document.querySelector('[aria-label="Fermer"]')?.click()`);
 await shot("12-apres-hypotheque");
 await click("Déclarer faillite");
 await click("Oui, faillite");
 await sleep(400);
-log("faillite", JSON.stringify(await evaluate(`[__save().players.map(p => [p.name, p.cash, p.bankrupt]), __save().phase.t, __save().loans]`)));
+log(
+  "faillite",
+  JSON.stringify(
+    await evaluate(
+      `[__save().players.map(p => [p.name, p.cash, p.bankrupt]), __save().phase.t, __save().loans]`,
+    ),
+  ),
+);
 await shot("13-faillite");
 
 // victory: player 1 owes more than he has
@@ -219,7 +266,6 @@ await click("Oui, faillite");
 await sleep(500);
 await shot("14-victoire");
 log("fin", JSON.stringify(await evaluate(`__save().phase`)));
-
 
 log("ERREURS CONSOLE:", errors.length ? errors.join("\n") : "aucune");
 ws.close();

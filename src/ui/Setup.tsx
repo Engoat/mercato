@@ -24,7 +24,8 @@ export function Setup({
   const save = loadSave();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const update = (index: number, patch: Partial<Seat>) => setSeats((all) => all.map((seat, i) => (i === index ? { ...seat, ...patch } : seat)));
+  const update = (index: number, patch: Partial<Seat>) =>
+    setSeats((all) => all.map((seat, i) => (i === index ? { ...seat, ...patch } : seat)));
 
   const add = () => {
     if (seats.length >= CONFIG.maxPlayers) return;
@@ -38,7 +39,8 @@ export function Setup({
   const importFile = async (file: File) => {
     try {
       const state = JSON.parse(await file.text()) as GameState;
-      if (state.version !== 2 || !Array.isArray(state.players) || !Array.isArray(state.holdings)) throw new Error();
+      if (state.version !== 2 || !Array.isArray(state.players) || !Array.isArray(state.holdings))
+        throw new Error();
       onResume(state);
     } catch {
       setImportError("Ce fichier n'est pas une partie de Mercato.");
@@ -51,8 +53,8 @@ export function Setup({
         <div className="text-center">
           <h1 className="logo-sticker text-[clamp(4.5rem,13vw,8.5rem)]">MERCATO</h1>
           <p className="mx-auto mt-7 max-w-xl text-[17px] text-ink-2">
-            De 2 à 6 présidents sur le même écran. Achetez des clubs des huit grands championnats, construisez des centres d'entraînement, prêtez, vendez
-            des parts… et ne finissez pas relégué.
+            De 2 à 6 présidents sur le même écran. Achetez des clubs des huit grands championnats, construisez
+            des centres d'entraînement, prêtez, vendez des parts… et ne finissez pas relégué.
           </p>
         </div>
 
@@ -108,7 +110,12 @@ export function Setup({
                   })}
                 </div>
                 {seats.length > CONFIG.minPlayers && (
-                  <button type="button" className="text-ink-2 hover:text-loss" aria-label="Retirer ce joueur" onClick={() => setSeats(seats.filter((_, i) => i !== index))}>
+                  <button
+                    type="button"
+                    className="text-ink-2 hover:text-loss"
+                    aria-label="Retirer ce joueur"
+                    onClick={() => setSeats(seats.filter((_, i) => i !== index))}
+                  >
                     ✕
                   </button>
                 )}
@@ -116,7 +123,12 @@ export function Setup({
             ))}
           </ol>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <button type="button" className="btn btn-ghost" onClick={add} disabled={seats.length >= CONFIG.maxPlayers}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={add}
+              disabled={seats.length >= CONFIG.maxPlayers}
+            >
               + Ajouter un joueur
             </button>
             <button
@@ -136,7 +148,11 @@ export function Setup({
         </section>
 
         <div className="mt-4 text-center text-sm text-ink-2">
-          <button type="button" className="underline decoration-dotted hover:text-ink" onClick={() => fileRef.current?.click()}>
+          <button
+            type="button"
+            className="underline decoration-dotted hover:text-ink"
+            onClick={() => fileRef.current?.click()}
+          >
             Importer une partie (fichier JSON)
           </button>
           <input

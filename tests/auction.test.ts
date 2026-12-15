@@ -12,7 +12,14 @@ const opened = (): GameState => {
 describe("enchères (§3.3)", () => {
   it("un refus ouvre l'enchère à tous, y compris celui qui a refusé", () => {
     const s = opened();
-    expect(s.phase).toMatchObject({ t: "auction", space: 39, bidders: [0, 1, 2], turn: 0, high: 0, leader: null });
+    expect(s.phase).toMatchObject({
+      t: "auction",
+      space: 39,
+      bidders: [0, 1, 2],
+      turn: 0,
+      high: 0,
+      leader: null,
+    });
   });
 
   it("sans assez d'argent, l'enchère est obligatoire", () => {

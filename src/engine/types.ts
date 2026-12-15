@@ -91,15 +91,45 @@ export interface Assets {
 
 export type Offer =
   | { t: "trade"; from: PlayerId; to: PlayerId; give: Assets; get: Assets }
-  | { t: "loan"; from: PlayerId; to: PlayerId; lender: PlayerId; borrower: PlayerId; amount: number; rate: number; turns: number }
+  | {
+      t: "loan";
+      from: PlayerId;
+      to: PlayerId;
+      lender: PlayerId;
+      borrower: PlayerId;
+      amount: number;
+      rate: number;
+      turns: number;
+    }
   | { t: "repay"; from: PlayerId; to: PlayerId; loanId: number; amount: number }
   | { t: "renegotiate"; from: PlayerId; to: PlayerId; loanId: number; due: number; turnsLeft: number }
-  | { t: "shares"; from: PlayerId; to: PlayerId; seller: PlayerId; buyer: PlayerId; space: number; pct: number; price: number };
+  | {
+      t: "shares";
+      from: PlayerId;
+      to: PlayerId;
+      seller: PlayerId;
+      buyer: PlayerId;
+      space: number;
+      pct: number;
+      price: number;
+    };
 
 export interface LogEntry {
   turn: number;
   text: string;
-  kind: "dice" | "move" | "money" | "property" | "card" | "jail" | "build" | "loan" | "shares" | "trade" | "bankrupt" | "info";
+  kind:
+    | "dice"
+    | "move"
+    | "money"
+    | "property"
+    | "card"
+    | "jail"
+    | "build"
+    | "loan"
+    | "shares"
+    | "trade"
+    | "bankrupt"
+    | "info";
 }
 
 /** What happened during the last action, for the interface to animate (never read by the rules). */

@@ -43,7 +43,16 @@ export const IconGlobe = (p: IconProps) => (
 
 export const IconRedCard = (p: IconProps) => (
   <Svg {...p}>
-    <rect x="7" y="3" width="11" height="16" rx="1.5" transform="rotate(12 12 11)" fill="#d7263d" stroke="#d7263d" />
+    <rect
+      x="7"
+      y="3"
+      width="11"
+      height="16"
+      rx="1.5"
+      transform="rotate(12 12 11)"
+      fill="#d7263d"
+      stroke="#d7263d"
+    />
   </Svg>
 );
 

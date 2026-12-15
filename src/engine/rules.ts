@@ -88,7 +88,12 @@ export function rentFor(state: GameState, space: number, context: RentContext): 
  * owner the rest. A shareholder with p % pays R − floor(R × p / 100), shared between the owner and
  * the other shareholders pro rata: each other gets floor(paid × q / (100 − p)), the owner the rest.
  */
-export function splitRent(state: GameState, space: number, payer: PlayerId, rent: number): { to: Party; amount: number }[] {
+export function splitRent(
+  state: GameState,
+  space: number,
+  payer: PlayerId,
+  rent: number,
+): { to: Party; amount: number }[] {
   const holding = state.holdings[space];
   const owner = holding.owner as PlayerId;
   const holders = Object.entries(holding.shares)
@@ -168,9 +173,11 @@ export function buildError(state: GameState, player: PlayerId, space: number): s
   if (!ownsGroup(state, player, s.group)) return "Il faut posséder tous les clubs du championnat.";
   if (groupHasMortgage(state, s.group)) return "Un club du championnat est hypothéqué.";
   if (holding.level >= 5) return "Ce club a déjà un Stade nouvelle génération.";
-  if (holding.level > Math.min(...levels(state, s.group))) return "Construction équilibrée : construis d'abord sur les autres clubs du championnat.";
+  if (holding.level > Math.min(...levels(state, s.group)))
+    return "Construction équilibrée : construis d'abord sur les autres clubs du championnat.";
   if (holding.level < 4 && state.stock.centres < 1) return "Plus aucun Centre d'entraînement en stock.";
-  if (holding.level === 4 && state.stock.stadiums < 1) return "Plus aucun Stade nouvelle génération en stock.";
+  if (holding.level === 4 && state.stock.stadiums < 1)
+    return "Plus aucun Stade nouvelle génération en stock.";
   if (state.players[player].cash < s.build) return `Il faut ${s.build} M€ pour construire.`;
   return null;
 }

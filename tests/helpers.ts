@@ -29,7 +29,12 @@ export function act(state: GameState, action: Action, rng: Rng = seeded(1)): Gam
 }
 
 /** Puts the player `steps` spaces before `target` and rolls those dice (not a double by default). */
-export function landOn(state: GameState, player: PlayerId, target: number, faces: [number, number] = [1, 2]): GameState {
+export function landOn(
+  state: GameState,
+  player: PlayerId,
+  target: number,
+  faces: [number, number] = [1, 2],
+): GameState {
   state.active = player;
   state.phase = { t: "roll" };
   state.players[player].position = (target - faces[0] - faces[1] + 40) % 40;

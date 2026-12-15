@@ -59,7 +59,16 @@ describe("parts de propriété (§5)", () => {
   it("plafond de 49 % pour l'ensemble des actionnaires, jamais sur son propre club", () => {
     let s = club();
     s.phase = { t: "roll" };
-    const sell = (buyer: number, pct: number): Offer => ({ t: "shares", from: 0, to: buyer, seller: 0, buyer, space: 39, pct, price: 100 });
+    const sell = (buyer: number, pct: number): Offer => ({
+      t: "shares",
+      from: 0,
+      to: buyer,
+      seller: 0,
+      buyer,
+      space: 39,
+      pct,
+      price: 100,
+    });
     s = act(s, { t: "propose", offer: sell(1, 30) });
     s = act(s, { t: "accept" });
     expect(s.holdings[39].shares).toEqual({ 1: 30 });
@@ -74,7 +83,10 @@ describe("parts de propriété (§5)", () => {
     let s = club();
     s.holdings[39].shares = { 1: 30 };
     s.phase = { t: "roll" };
-    s = act(s, { t: "propose", offer: { t: "shares", from: 0, to: 1, seller: 1, buyer: 0, space: 39, pct: 30, price: 250 } });
+    s = act(s, {
+      t: "propose",
+      offer: { t: "shares", from: 0, to: 1, seller: 1, buyer: 0, space: 39, pct: 30, price: 250 },
+    });
     s = act(s, { t: "accept" });
     expect(s.holdings[39].shares).toEqual({});
     expect(s.players[1].cash).toBe(1750);
@@ -86,7 +98,16 @@ describe("parts de propriété (§5)", () => {
     s.holdings[37].level = 0;
     s.holdings[39].shares = { 2: 30 };
     s.phase = { t: "roll" };
-    s = act(s, { t: "propose", offer: { t: "trade", from: 0, to: 1, give: { cash: 0, spaces: [39], keepCards: [], shares: [] }, get: { cash: 500, spaces: [], keepCards: [], shares: [] } } });
+    s = act(s, {
+      t: "propose",
+      offer: {
+        t: "trade",
+        from: 0,
+        to: 1,
+        give: { cash: 0, spaces: [39], keepCards: [], shares: [] },
+        get: { cash: 500, spaces: [], keepCards: [], shares: [] },
+      },
+    });
     s = act(s, { t: "accept" });
     expect(s.holdings[39].owner).toBe(1);
     expect(s.holdings[39].shares).toEqual({});

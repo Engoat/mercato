@@ -56,17 +56,13 @@ function playOut(seed: number) {
 }
 
 describe("simulation : 200 parties automatiques (§7)", () => {
-  it(
-    "toutes se terminent, sans qu'aucun invariant ne casse",
-    () => {
-      const endings = { last: 0, turns: 0 };
-      for (let seed = 1; seed <= 200; seed += 1) {
-        const state = playOut(seed);
-        if (state.phase.t === "over") endings[state.phase.reason] += 1;
-        expect(state.turn).toBeLessThanOrEqual(CONFIG.maxTurns + 1);
-      }
-      expect(endings.last + endings.turns).toBe(200);
-    },
-    600_000,
-  );
+  it("toutes se terminent, sans qu'aucun invariant ne casse", () => {
+    const endings = { last: 0, turns: 0 };
+    for (let seed = 1; seed <= 200; seed += 1) {
+      const state = playOut(seed);
+      if (state.phase.t === "over") endings[state.phase.reason] += 1;
+      expect(state.turn).toBeLessThanOrEqual(CONFIG.maxTurns + 1);
+    }
+    expect(endings.last + endings.turns).toBe(200);
+  }, 600_000);
 });

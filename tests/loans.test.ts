@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { GameState, Offer } from "../src/engine/types";
 import { act, landOn, own, table } from "./helpers";
 
-const loan = (s: GameState, amount: number, rate: number, turns: number, lender = 0, borrower = 1): GameState => {
+const loan = (
+  s: GameState,
+  amount: number,
+  rate: number,
+  turns: number,
+  lender = 0,
+  borrower = 1,
+): GameState => {
   s.active = lender;
   s.phase = { t: "roll" };
   const offer: Offer = { t: "loan", from: lender, to: borrower, lender, borrower, amount, rate, turns };
@@ -26,7 +33,16 @@ describe("prêts entre joueurs (§4)", () => {
   it("paramètres bornés : taux 0 à 100, durée 1 à 20, montant au plus le liquide du prêteur", () => {
     const s = table();
     s.phase = { t: "roll" };
-    const offer = (amount: number, rate: number, turns: number): Offer => ({ t: "loan", from: 0, to: 1, lender: 0, borrower: 1, amount, rate, turns });
+    const offer = (amount: number, rate: number, turns: number): Offer => ({
+      t: "loan",
+      from: 0,
+      to: 1,
+      lender: 0,
+      borrower: 1,
+      amount,
+      rate,
+      turns,
+    });
     expect(() => act(s, { t: "propose", offer: offer(100, 101, 3) })).toThrow(/taux/);
     expect(() => act(s, { t: "propose", offer: offer(100, 10, 21) })).toThrow(/durée/);
     expect(() => act(s, { t: "propose", offer: offer(1600, 10, 3) })).toThrow(/n'a pas/);
@@ -87,7 +103,10 @@ describe("prêts entre joueurs (§4)", () => {
 
   it("renégociation d'un commun accord", () => {
     let s = loan(table(), 200, 10, 2);
-    s = act(s, { t: "propose", offer: { t: "renegotiate", from: 0, to: 1, loanId: 1, due: 250, turnsLeft: 6 } });
+    s = act(s, {
+      t: "propose",
+      offer: { t: "renegotiate", from: 0, to: 1, loanId: 1, due: 250, turnsLeft: 6 },
+    });
     s = act(s, { t: "accept" });
     expect(s.loans[0]).toMatchObject({ due: 250, turnsLeft: 6 });
   });

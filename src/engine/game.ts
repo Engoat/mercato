@@ -68,8 +68,10 @@ export function newGame(seats: Seat[], rng: Rng): GameState {
     fail(`Une partie se joue de ${CONFIG.minPlayers} à ${CONFIG.maxPlayers} joueurs.`);
   const names = seats.map((seat) => seat.name.trim());
   if (names.some((name) => !name)) fail("Chaque joueur doit avoir un nom.");
-  if (new Set(names.map((name) => name.toLowerCase())).size !== names.length) fail("Deux joueurs ont le même nom.");
-  if (new Set(seats.map((seat) => seat.colour)).size !== seats.length) fail("Deux joueurs ont la même couleur.");
+  if (new Set(names.map((name) => name.toLowerCase())).size !== names.length)
+    fail("Deux joueurs ont le même nom.");
+  if (new Set(seats.map((seat) => seat.colour)).size !== seats.length)
+    fail("Deux joueurs ont la même couleur.");
 
   // Order of play: everyone rolls, the highest total starts; only those tied for first roll again.
   const opening: LogEntry[] = [];
@@ -88,7 +90,11 @@ export function newGame(seats: Seat[], rng: Rng): GameState {
       first = tied[0];
       break;
     }
-    opening.push({ turn: 0, text: `Égalité à ${best} : ${tied.map((index) => names[index]).join(", ")} relancent.`, kind: "info" });
+    opening.push({
+      turn: 0,
+      text: `Égalité à ${best} : ${tied.map((index) => names[index]).join(", ")} relancent.`,
+      kind: "info",
+    });
     contenders = tied;
   }
   const order = seats.map((_, offset) => (first + offset) % seats.length);
@@ -117,8 +123,14 @@ export function newGame(seats: Seat[], rng: Rng): GameState {
     lastDice: null,
     pot: 0,
     decks: {
-      mercato: shuffle(CARDS.filter((card) => card.deck === "mercato").map((card) => card.id), rng),
-      fifa: shuffle(CARDS.filter((card) => card.deck === "fifa").map((card) => card.id), rng),
+      mercato: shuffle(
+        CARDS.filter((card) => card.deck === "mercato").map((card) => card.id),
+        rng,
+      ),
+      fifa: shuffle(
+        CARDS.filter((card) => card.deck === "fifa").map((card) => card.id),
+        rng,
+      ),
     },
     obligations: [],
     loans: [],
@@ -162,15 +174,23 @@ function charge(state: GameState, obligation: Obligation) {
 function settleObligation(state: GameState, obligation: Obligation) {
   for (const split of obligation.splits) {
     transfer(state, obligation.from, split.to, split.amount);
-    if (obligation.rent && typeof split.to === "number") state.players[split.to].stats.rentReceived += split.amount;
+    if (obligation.rent && typeof split.to === "number")
+      state.players[split.to].stats.rentReceived += split.amount;
   }
   if (obligation.loanId !== undefined) {
     state.loans = state.loans.filter((loan) => loan.id !== obligation.loanId);
   }
   const total = amountPaid(obligation.splits);
-  const receivers = obligation.splits.map((split) => `${nameOf(state, split.to)} ${money(split.amount)}`).join(", ");
-  const detail = obligation.splits.length > 1 ? ` (${receivers})` : ` à ${nameOf(state, obligation.splits[0].to)}`;
-  log(state, `${state.players[obligation.from].name} paie ${money(total)} : ${obligation.reason}${detail}.`, "money");
+  const receivers = obligation.splits
+    .map((split) => `${nameOf(state, split.to)} ${money(split.amount)}`)
+    .join(", ");
+  const detail =
+    obligation.splits.length > 1 ? ` (${receivers})` : ` à ${nameOf(state, obligation.splits[0].to)}`;
+  log(
+    state,
+    `${state.players[obligation.from].name} paie ${money(total)} : ${obligation.reason}${detail}.`,
+    "money",
+  );
 }
 
 /** Pays the waiting obligations in order, as long as each payer has the cash. */
@@ -230,7 +250,11 @@ function land(state: GameState, player: PlayerId, context: RentContext) {
     if (holding.owner === null) {
       if (p.cash >= space.price) state.phase = { t: "buy", space: p.position };
       else {
-        log(state, `${p.name} n'a pas les ${money(space.price)} : ${space.name} part aux enchères.`, "property");
+        log(
+          state,
+          `${p.name} n'a pas les ${money(space.price)} : ${space.name} part aux enchères.`,
+          "property",
+        );
         startAuction(state, [p.position], afterLanding(state));
       }
       return;
@@ -251,7 +275,13 @@ function land(state: GameState, player: PlayerId, context: RentContext) {
     const rent = rentFor(state, p.position, { ...context, dice });
     if (rent <= 0) return;
     const splits = splitRent(state, p.position, player, rent);
-    charge(state, { from: player, splits, reason: `loyer de ${space.name} (${money(rent)})`, creditor: holding.owner, rent: true });
+    charge(state, {
+      from: player,
+      splits,
+      reason: `loyer de ${space.name} (${money(rent)})`,
+      creditor: holding.owner,
+      rent: true,
+    });
     return;
   }
 
@@ -260,7 +290,12 @@ function land(state: GameState, player: PlayerId, context: RentContext) {
       drawCard(state, player, space.deck);
       return;
     case "tax":
-      charge(state, { from: player, splits: [{ to: "pot", amount: space.amount }], reason: space.name, creditor: "pot" });
+      charge(state, {
+        from: player,
+        splits: [{ to: "pot", amount: space.amount }],
+        reason: space.name,
+        creditor: "pot",
+      });
       return;
     case "pot": {
       const amount = state.pot;
@@ -289,7 +324,11 @@ function drawCard(state: GameState, player: PlayerId, deck: Deck) {
   const card = CARD_BY_ID[id];
   const p = state.players[player];
   state.effects.push({ t: "card", player, card: id });
-  log(state, `${p.name} tire une carte ${deck === "mercato" ? "Mercato" : "FIFA"} : « ${card.text} »`, "card");
+  log(
+    state,
+    `${p.name} tire une carte ${deck === "mercato" ? "Mercato" : "FIFA"} : « ${card.text} »`,
+    "card",
+  );
   const effect = card.effect;
   if (effect.t === "keep") p.keepCards.push(id);
   else state.decks[deck].push(id);
@@ -309,12 +348,19 @@ function drawCard(state: GameState, player: PlayerId, deck: Deck) {
       log(state, `${p.name} reçoit ${money(effect.amount)}.`, "money");
       return;
     case "fine":
-      charge(state, { from: player, splits: [{ to: "pot", amount: effect.amount }], reason: `carte ${id}`, creditor: "pot" });
+      charge(state, {
+        from: player,
+        splits: [{ to: "pot", amount: effect.amount }],
+        reason: `carte ${id}`,
+        creditor: "pot",
+      });
       return;
     case "keep":
       return;
     case "back":
-      moveBy(state, player, -effect.steps, { dice: state.lastDice ? state.lastDice[0] + state.lastDice[1] : null });
+      moveBy(state, player, -effect.steps, {
+        dice: state.lastDice ? state.lastDice[0] + state.lastDice[1] : null,
+      });
       return;
     case "jail":
       sendToJail(state, player, `carte ${id}`);
@@ -326,18 +372,34 @@ function drawCard(state: GameState, player: PlayerId, deck: Deck) {
         log(state, `${p.name} n'a aucune construction : rien à payer.`, "money");
         return;
       }
-      charge(state, { from: player, splits: [{ to: "pot", amount }], reason: `carte ${id} (travaux)`, creditor: "pot" });
+      charge(state, {
+        from: player,
+        splits: [{ to: "pot", amount }],
+        reason: `carte ${id} (travaux)`,
+        creditor: "pot",
+      });
       return;
     }
     case "payEach": {
       const others = activePlayers(state).filter((id2) => id2 !== player);
       // Owed to several players at once: a bankruptcy here is treated as towards the bank (DECISIONS D-004).
-      charge(state, { from: player, splits: others.map((to) => ({ to, amount: effect.amount })), reason: `carte ${id}`, creditor: "bank" });
+      charge(state, {
+        from: player,
+        splits: others.map((to) => ({ to, amount: effect.amount })),
+        reason: `carte ${id}`,
+        creditor: "bank",
+      });
       return;
     }
     case "collectEach":
       for (const other of activePlayers(state)) {
-        if (other !== player) charge(state, { from: other, splits: [{ to: player, amount: effect.amount }], reason: `carte ${id}`, creditor: player });
+        if (other !== player)
+          charge(state, {
+            from: other,
+            splits: [{ to: player, amount: effect.amount }],
+            reason: `carte ${id}`,
+            creditor: player,
+          });
       }
       return;
   }
@@ -361,7 +423,11 @@ function startAuction(state: GameState, queue: number[], then: ResumePhase) {
   const startIndex = players.indexOf(start);
   const bidders = [...players.slice(startIndex), ...players.slice(0, startIndex)];
   state.phase = { t: "auction", space, bidders, turn: 0, high: 0, leader: null, queue: rest, then };
-  log(state, `Enchères ouvertes pour ${BOARD[space].name} (mise de départ ${money(CONFIG.auctionMinBid)}).`, "property");
+  log(
+    state,
+    `Enchères ouvertes pour ${BOARD[space].name} (mise de départ ${money(CONFIG.auctionMinBid)}).`,
+    "property",
+  );
 }
 
 export function minimumBid(high: number, leader: PlayerId | null): number {
@@ -378,7 +444,11 @@ function closeAuctionIfDone(state: GameState) {
     transfer(state, phase.leader, "bank", phase.high);
     giveProperty(state, phase.space, phase.leader);
     state.players[phase.leader].stats.propertiesBought += 1;
-    log(state, `${state.players[phase.leader].name} remporte ${space.name} pour ${money(phase.high)}.`, "property");
+    log(
+      state,
+      `${state.players[phase.leader].name} remporte ${space.name} pour ${money(phase.high)}.`,
+      "property",
+    );
   } else log(state, `Personne n'a misé : ${space.name} reste à la banque.`, "property");
   if (phase.queue.length > 0) startAuction(state, phase.queue, phase.then);
   else state.phase = phase.then;
@@ -390,7 +460,11 @@ function closeAuctionIfDone(state: GameState) {
 function giveProperty(state: GameState, space: number, to: PlayerId | null) {
   const holding = state.holdings[space];
   if (Object.keys(holding.shares).length > 0 && holding.owner !== to) {
-    log(state, `Les parts de ${BOARD[space].name} disparaissent avec le changement de propriétaire.`, "shares");
+    log(
+      state,
+      `Les parts de ${BOARD[space].name} disparaissent avec le changement de propriétaire.`,
+      "shares",
+    );
     holding.shares = {};
   }
   holding.owner = to;
@@ -410,7 +484,9 @@ function removeShares(state: GameState, space: number, holder: PlayerId, pct: nu
 }
 
 function sharesOf(state: GameState, player: PlayerId) {
-  return state.holdings.flatMap((holding, space) => (holding.shares[player] ? [{ space, pct: holding.shares[player] }] : []));
+  return state.holdings.flatMap((holding, space) =>
+    holding.shares[player] ? [{ space, pct: holding.shares[player] }] : [],
+  );
 }
 
 /** Receiving a mortgaged property costs its 10 % at once (§3.6). */
@@ -446,7 +522,11 @@ function beginTurn(state: GameState) {
   state.lastDice = null;
   const player = state.active;
   for (const loan of state.loans.filter((l) => l.borrower === player && l.turnsLeft <= 0)) {
-    log(state, `Échéance du prêt de ${state.players[loan.lender].name} : ${money(loan.due)} à rembourser.`, "loan");
+    log(
+      state,
+      `Échéance du prêt de ${state.players[loan.lender].name} : ${money(loan.due)} à rembourser.`,
+      "loan",
+    );
     charge(state, {
       from: player,
       splits: [{ to: loan.lender, amount: loan.due }],
@@ -465,7 +545,11 @@ function advance(state: GameState) {
   if (state.turn > CONFIG.maxTurns) {
     const winner = [...ids].sort((a, b) => netWorth(state, b) - netWorth(state, a))[0];
     state.phase = { t: "over", winner, reason: "turns" };
-    log(state, `Limite de ${CONFIG.maxTurns} tours atteinte : ${state.players[winner].name}, le plus riche, l'emporte.`, "info");
+    log(
+      state,
+      `Limite de ${CONFIG.maxTurns} tours atteinte : ${state.players[winner].name}, le plus riche, l'emporte.`,
+      "info",
+    );
     return;
   }
   log(state, `Au tour de ${state.players[next].name}.`, "info");
@@ -499,13 +583,26 @@ function roll(state: GameState, rng: Rng) {
     if (p.jailTurns >= CONFIG.maxJailTurns) {
       p.inJail = false;
       p.jailTurns = 0;
-      log(state, `${p.name} a passé ${CONFIG.maxJailTurns} tours en Relégation : il paie ${money(CONFIG.jailFine)} et avance.`, "jail");
+      log(
+        state,
+        `${p.name} a passé ${CONFIG.maxJailTurns} tours en Relégation : il paie ${money(CONFIG.jailFine)} et avance.`,
+        "jail",
+      );
       state.rollAgain = false;
       state.phase = { t: "move", steps: total, dice: total };
-      charge(state, { from: state.active, splits: [{ to: "pot", amount: CONFIG.jailFine }], reason: "sortie de Relégation", creditor: "pot" });
+      charge(state, {
+        from: state.active,
+        splits: [{ to: "pot", amount: CONFIG.jailFine }],
+        reason: "sortie de Relégation",
+        creditor: "pot",
+      });
       return;
     }
-    log(state, `Pas de double : ${p.name} reste en Relégation (${p.jailTurns}/${CONFIG.maxJailTurns}).`, "jail");
+    log(
+      state,
+      `Pas de double : ${p.name} reste en Relégation (${p.jailTurns}/${CONFIG.maxJailTurns}).`,
+      "jail",
+    );
     state.phase = { t: "end" };
     return;
   }
@@ -535,7 +632,11 @@ function bankrupt(state: GameState, debtor: PlayerId) {
   const held = sharesOf(state, debtor);
   // Loans owed by the debtor are cancelled: the lender bears the whole risk (§4.5).
   for (const loan of state.loans.filter((l) => l.borrower === debtor)) {
-    log(state, `Le prêt n° ${loan.id} de ${state.players[loan.lender].name} est annulé (${money(loan.due)} perdus).`, "loan");
+    log(
+      state,
+      `Le prêt n° ${loan.id} de ${state.players[loan.lender].name} est annulé (${money(loan.due)} perdus).`,
+      "loan",
+    );
   }
   state.loans = state.loans.filter((loan) => loan.borrower !== debtor);
 
@@ -556,8 +657,13 @@ function bankrupt(state: GameState, debtor: PlayerId) {
       } else loan.lender = creditor;
     }
     eliminate(state, debtor);
-    log(state, `${c.name} récupère tout : liquide, ${properties.length} propriété(s), cartes et parts.`, "bankrupt");
-    for (const space of properties) if (state.holdings[space].mortgaged) chargeTransferFee(state, space, creditor);
+    log(
+      state,
+      `${c.name} récupère tout : liquide, ${properties.length} propriété(s), cartes et parts.`,
+      "bankrupt",
+    );
+    for (const space of properties)
+      if (state.holdings[space].mortgaged) chargeTransferFee(state, space, creditor);
   } else {
     liquidateBuildings(state, debtor, false);
     transfer(state, debtor, creditor, p.cash);
@@ -600,7 +706,12 @@ function eliminate(state: GameState, player: PlayerId) {
 // ----------------------------------------------------------------------------- offers
 
 function emptyAssets(assets: Assets) {
-  return assets.cash === 0 && assets.spaces.length === 0 && assets.keepCards.length === 0 && assets.shares.length === 0;
+  return (
+    assets.cash === 0 &&
+    assets.spaces.length === 0 &&
+    assets.keepCards.length === 0 &&
+    assets.shares.length === 0
+  );
 }
 
 function checkAssets(state: GameState, who: PlayerId, assets: Assets) {
@@ -609,18 +720,22 @@ function checkAssets(state: GameState, who: PlayerId, assets: Assets) {
   if (assets.cash > p.cash) fail(`${p.name} n'a pas ${money(assets.cash)}.`);
   for (const space of assets.spaces) {
     if (state.holdings[space]?.owner !== who) fail(`${BOARD[space].name} n'appartient pas à ${p.name}.`);
-    if (!freeOfBuildings(state, space)) fail(`On n'échange pas ${BOARD[space].name} : son championnat a des constructions.`);
+    if (!freeOfBuildings(state, space))
+      fail(`On n'échange pas ${BOARD[space].name} : son championnat a des constructions.`);
   }
-  for (const card of assets.keepCards) if (!p.keepCards.includes(card)) fail(`${p.name} n'a pas cette carte.`);
+  for (const card of assets.keepCards)
+    if (!p.keepCards.includes(card)) fail(`${p.name} n'a pas cette carte.`);
   for (const share of assets.shares) {
     if (!Number.isInteger(share.pct) || share.pct < 1) fail("Pourcentage de parts invalide.");
-    if ((state.holdings[share.space].shares[who] ?? 0) < share.pct) fail(`${p.name} n'a pas ${share.pct} % de ${BOARD[share.space].name}.`);
+    if ((state.holdings[share.space].shares[who] ?? 0) < share.pct)
+      fail(`${p.name} n'a pas ${share.pct} % de ${BOARD[share.space].name}.`);
   }
 }
 
 function checkOffer(state: GameState, offer: Offer) {
   const ids = activePlayers(state);
-  if (offer.from === offer.to || !ids.includes(offer.from) || !ids.includes(offer.to)) fail("Choisis un autre joueur encore en jeu.");
+  if (offer.from === offer.to || !ids.includes(offer.from) || !ids.includes(offer.to))
+    fail("Choisis un autre joueur encore en jeu.");
   if (manager(state) !== offer.from) fail("Ce n'est pas à toi de proposer maintenant.");
   switch (offer.t) {
     case "trade": {
@@ -628,32 +743,46 @@ function checkOffer(state: GameState, offer: Offer) {
       checkAssets(state, offer.from, offer.give);
       checkAssets(state, offer.to, offer.get);
       for (const share of [...offer.give.shares, ...offer.get.shares]) {
-        if ([...offer.give.spaces, ...offer.get.spaces].includes(share.space)) fail("On ne cède pas un club et ses parts dans le même échange.");
+        if ([...offer.give.spaces, ...offer.get.spaces].includes(share.space))
+          fail("On ne cède pas un club et ses parts dans le même échange.");
       }
       return;
     }
     case "loan": {
       const pair = [offer.lender, offer.borrower].sort().join();
-      if (pair !== [offer.from, offer.to].sort().join()) fail("Le prêt se fait entre les deux joueurs de la proposition.");
-      if (!Number.isInteger(offer.amount) || offer.amount <= 0) fail("Le montant doit être un entier positif.");
-      if (offer.amount > state.players[offer.lender].cash) fail(`${state.players[offer.lender].name} n'a pas ${money(offer.amount)}.`);
-      if (!Number.isInteger(offer.rate) || offer.rate < 0 || offer.rate > CONFIG.maxLoanRate) fail("Le taux va de 0 à 100 %.");
-      if (!Number.isInteger(offer.turns) || offer.turns < 1 || offer.turns > CONFIG.maxLoanTurns) fail("La durée va de 1 à 20 tours.");
-      if (state.phase.t === "debt" && offer.borrower !== offer.from) fail("En mode dette, c'est le débiteur qui demande un prêt.");
+      if (pair !== [offer.from, offer.to].sort().join())
+        fail("Le prêt se fait entre les deux joueurs de la proposition.");
+      if (!Number.isInteger(offer.amount) || offer.amount <= 0)
+        fail("Le montant doit être un entier positif.");
+      if (offer.amount > state.players[offer.lender].cash)
+        fail(`${state.players[offer.lender].name} n'a pas ${money(offer.amount)}.`);
+      if (!Number.isInteger(offer.rate) || offer.rate < 0 || offer.rate > CONFIG.maxLoanRate)
+        fail("Le taux va de 0 à 100 %.");
+      if (!Number.isInteger(offer.turns) || offer.turns < 1 || offer.turns > CONFIG.maxLoanTurns)
+        fail("La durée va de 1 à 20 tours.");
+      if (state.phase.t === "debt" && offer.borrower !== offer.from)
+        fail("En mode dette, c'est le débiteur qui demande un prêt.");
       return;
     }
     case "repay": {
       const loan = state.loans.find((l) => l.id === offer.loanId);
       if (!loan || loan.borrower !== offer.from || loan.lender !== offer.to) fail("Ce prêt n'existe pas.");
-      if (!Number.isInteger(offer.amount) || offer.amount < 0 || offer.amount >= loan.due) fail("La remise doit être inférieure au total dû.");
+      if (!Number.isInteger(offer.amount) || offer.amount < 0 || offer.amount >= loan.due)
+        fail("La remise doit être inférieure au total dû.");
       if (offer.amount > state.players[offer.from].cash) fail("Pas assez de liquide.");
       return;
     }
     case "renegotiate": {
       const loan = state.loans.find((l) => l.id === offer.loanId);
-      if (!loan || ![loan.borrower, loan.lender].includes(offer.from) || ![loan.borrower, loan.lender].includes(offer.to)) fail("Ce prêt n'existe pas.");
+      if (
+        !loan ||
+        ![loan.borrower, loan.lender].includes(offer.from) ||
+        ![loan.borrower, loan.lender].includes(offer.to)
+      )
+        fail("Ce prêt n'existe pas.");
       if (!Number.isInteger(offer.due) || offer.due < 0) fail("Montant dû invalide.");
-      if (!Number.isInteger(offer.turnsLeft) || offer.turnsLeft < 1 || offer.turnsLeft > CONFIG.maxLoanTurns) fail("La durée va de 1 à 20 tours.");
+      if (!Number.isInteger(offer.turnsLeft) || offer.turnsLeft < 1 || offer.turnsLeft > CONFIG.maxLoanTurns)
+        fail("La durée va de 1 à 20 tours.");
       return;
     }
     case "shares": {
@@ -661,15 +790,23 @@ function checkOffer(state: GameState, offer: Offer) {
       const holding = state.holdings[offer.space];
       if (s.kind !== "club") fail("Les parts ne concernent que les clubs.");
       if (holding.owner === null) fail("Ce club n'a pas de propriétaire.");
-      if (![offer.seller, offer.buyer].includes(offer.from) || ![offer.seller, offer.buyer].includes(offer.to)) fail("La vente se fait entre les deux joueurs de la proposition.");
+      if (
+        ![offer.seller, offer.buyer].includes(offer.from) ||
+        ![offer.seller, offer.buyer].includes(offer.to)
+      )
+        fail("La vente se fait entre les deux joueurs de la proposition.");
       if (!Number.isInteger(offer.pct) || offer.pct < 1) fail("Le pourcentage est un entier d'au moins 1 %.");
       if (!Number.isInteger(offer.price) || offer.price < 0) fail("Prix invalide.");
-      if (offer.price > state.players[offer.buyer].cash) fail(`${state.players[offer.buyer].name} n'a pas ${money(offer.price)}.`);
+      if (offer.price > state.players[offer.buyer].cash)
+        fail(`${state.players[offer.buyer].name} n'a pas ${money(offer.price)}.`);
       if (offer.seller === holding.owner) {
         if (sharesTotal(holding) + offer.pct > CONFIG.maxSharesTotal)
-          fail(`Les actionnaires ne peuvent pas dépasser ${CONFIG.maxSharesTotal} % (déjà ${sharesTotal(holding)} %).`);
+          fail(
+            `Les actionnaires ne peuvent pas dépasser ${CONFIG.maxSharesTotal} % (déjà ${sharesTotal(holding)} %).`,
+          );
       } else {
-        if ((holding.shares[offer.seller] ?? 0) < offer.pct) fail(`${state.players[offer.seller].name} n'a pas ${offer.pct} % de ${s.name}.`);
+        if ((holding.shares[offer.seller] ?? 0) < offer.pct)
+          fail(`${state.players[offer.seller].name} n'a pas ${offer.pct} % de ${s.name}.`);
       }
       return;
     }
@@ -707,30 +844,56 @@ function acceptOffer(state: GameState, offer: Offer) {
     case "trade": {
       moveAssets(state, offer.from, offer.to, offer.give);
       moveAssets(state, offer.to, offer.from, offer.get);
-      log(state, `Échange : ${from.name} cède ${describeAssets(offer.give)} ; ${to.name} cède ${describeAssets(offer.get)}.`, "trade");
-      for (const space of offer.give.spaces) if (state.holdings[space].mortgaged) chargeTransferFee(state, space, offer.to);
-      for (const space of offer.get.spaces) if (state.holdings[space].mortgaged) chargeTransferFee(state, space, offer.from);
+      log(
+        state,
+        `Échange : ${from.name} cède ${describeAssets(offer.give)} ; ${to.name} cède ${describeAssets(offer.get)}.`,
+        "trade",
+      );
+      for (const space of offer.give.spaces)
+        if (state.holdings[space].mortgaged) chargeTransferFee(state, space, offer.to);
+      for (const space of offer.get.spaces)
+        if (state.holdings[space].mortgaged) chargeTransferFee(state, space, offer.from);
       return;
     }
     case "loan": {
       const due = Math.ceil((offer.amount * (100 + offer.rate)) / 100);
       transfer(state, offer.lender, offer.borrower, offer.amount);
-      state.loans.push({ id: state.nextLoanId, lender: offer.lender, borrower: offer.borrower, principal: offer.amount, rate: offer.rate, due, turnsLeft: offer.turns });
-      log(state, `Prêt n° ${state.nextLoanId} : ${state.players[offer.lender].name} prête ${money(offer.amount)} à ${state.players[offer.borrower].name} à ${offer.rate} % sur ${offer.turns} tour(s) ; ${money(due)} à rembourser.`, "loan");
+      state.loans.push({
+        id: state.nextLoanId,
+        lender: offer.lender,
+        borrower: offer.borrower,
+        principal: offer.amount,
+        rate: offer.rate,
+        due,
+        turnsLeft: offer.turns,
+      });
+      log(
+        state,
+        `Prêt n° ${state.nextLoanId} : ${state.players[offer.lender].name} prête ${money(offer.amount)} à ${state.players[offer.borrower].name} à ${offer.rate} % sur ${offer.turns} tour(s) ; ${money(due)} à rembourser.`,
+        "loan",
+      );
       state.nextLoanId += 1;
       return;
     }
     case "repay": {
       transfer(state, offer.from, offer.to, offer.amount);
       state.loans = state.loans.filter((loan) => loan.id !== offer.loanId);
-      log(state, `Prêt n° ${offer.loanId} soldé avec remise : ${from.name} paie ${money(offer.amount)} à ${to.name}.`, "loan");
+      log(
+        state,
+        `Prêt n° ${offer.loanId} soldé avec remise : ${from.name} paie ${money(offer.amount)} à ${to.name}.`,
+        "loan",
+      );
       return;
     }
     case "renegotiate": {
       const loan = state.loans.find((l) => l.id === offer.loanId)!;
       loan.due = offer.due;
       loan.turnsLeft = offer.turnsLeft;
-      log(state, `Prêt n° ${loan.id} renégocié : ${money(offer.due)} dus dans ${offer.turnsLeft} tour(s).`, "loan");
+      log(
+        state,
+        `Prêt n° ${loan.id} renégocié : ${money(offer.due)} dus dans ${offer.turnsLeft} tour(s).`,
+        "loan",
+      );
       if (offer.due === 0) state.loans = state.loans.filter((l) => l.id !== loan.id);
       return;
     }
@@ -743,8 +906,15 @@ function acceptOffer(state: GameState, offer: Offer) {
         removeShares(state, offer.space, offer.seller, offer.pct);
         addShares(state, offer.space, offer.buyer, offer.pct);
       }
-      const what = offer.buyer === holding.owner ? `rachète ${offer.pct} % de ${name} : ces parts disparaissent` : `achète ${offer.pct} % de ${name}`;
-      log(state, `${state.players[offer.buyer].name} ${what} (${money(offer.price)} à ${state.players[offer.seller].name}).`, "shares");
+      const what =
+        offer.buyer === holding.owner
+          ? `rachète ${offer.pct} % de ${name} : ces parts disparaissent`
+          : `achète ${offer.pct} % de ${name}`;
+      log(
+        state,
+        `${state.players[offer.buyer].name} ${what} (${money(offer.price)} à ${state.players[offer.seller].name}).`,
+        "shares",
+      );
       return;
     }
   }
@@ -834,7 +1004,8 @@ function play(state: GameState, action: Action, rng: Rng) {
       const phase = state.phase as Extract<GameState["phase"], { t: "auction" }>;
       if (phase.bidders[phase.turn] !== action.player) fail("Ce n'est pas ton tour d'enchérir.");
       const min = minimumBid(phase.high, phase.leader);
-      if (!Number.isInteger(action.amount) || action.amount < min) fail(`La mise minimale est de ${money(min)}.`);
+      if (!Number.isInteger(action.amount) || action.amount < min)
+        fail(`La mise minimale est de ${money(min)}.`);
       if (action.amount > state.players[action.player].cash) fail("On ne mise pas plus que son liquide.");
       phase.high = action.amount;
       phase.leader = action.player;
@@ -872,11 +1043,19 @@ function play(state: GameState, action: Action, rng: Rng) {
         state.stock.centres += 4;
         state.stock.stadiums -= 1;
         holding.level = 5;
-        log(state, `${state.players[who].name} construit un Stade nouvelle génération à ${s.name} (${money(s.build)}).`, "build");
+        log(
+          state,
+          `${state.players[who].name} construit un Stade nouvelle génération à ${s.name} (${money(s.build)}).`,
+          "build",
+        );
       } else {
         state.stock.centres -= 1;
         holding.level += 1;
-        log(state, `${state.players[who].name} construit un Centre d'entraînement à ${s.name} (${money(s.build)}).`, "build");
+        log(
+          state,
+          `${state.players[who].name} construit un Centre d'entraînement à ${s.name} (${money(s.build)}).`,
+          "build",
+        );
       }
       return;
     }
@@ -896,12 +1075,20 @@ function play(state: GameState, action: Action, rng: Rng) {
         holding.level = back;
         const refund = half * (1 + (4 - back));
         transfer(state, "bank", who, refund);
-        log(state, `${state.players[who].name} revend le Stade nouvelle génération de ${s.name}${back < 4 ? ` (stock : ${back} Centre(s) seulement)` : ""} : +${money(refund)}.`, "build");
+        log(
+          state,
+          `${state.players[who].name} revend le Stade nouvelle génération de ${s.name}${back < 4 ? ` (stock : ${back} Centre(s) seulement)` : ""} : +${money(refund)}.`,
+          "build",
+        );
       } else {
         holding.level -= 1;
         state.stock.centres += 1;
         transfer(state, "bank", who, half);
-        log(state, `${state.players[who].name} revend un Centre d'entraînement de ${s.name} : +${money(half)}.`, "build");
+        log(
+          state,
+          `${state.players[who].name} revend un Centre d'entraînement de ${s.name} : +${money(half)}.`,
+          "build",
+        );
       }
       return;
     }
@@ -925,7 +1112,11 @@ function play(state: GameState, action: Action, rng: Rng) {
       const cost = unmortgageCost(action.space);
       state.holdings[action.space].mortgaged = false;
       transfer(state, who, "bank", cost);
-      log(state, `${state.players[who].name} lève l'hypothèque de ${BOARD[action.space].name} : −${money(cost)}.`, "property");
+      log(
+        state,
+        `${state.players[who].name} lève l'hypothèque de ${BOARD[action.space].name} : −${money(cost)}.`,
+        "property",
+      );
       return;
     }
 
@@ -955,7 +1146,13 @@ function play(state: GameState, action: Action, rng: Rng) {
       const offer = state.offer;
       if (!offer) fail("Aucune proposition.");
       state.offer = null;
-      log(state, action.t === "refuse" ? `${state.players[offer.to].name} refuse la proposition de ${state.players[offer.from].name}.` : `${state.players[offer.from].name} retire sa proposition.`, "trade");
+      log(
+        state,
+        action.t === "refuse"
+          ? `${state.players[offer.to].name} refuse la proposition de ${state.players[offer.from].name}.`
+          : `${state.players[offer.from].name} retire sa proposition.`,
+        "trade",
+      );
       return;
     }
 
@@ -967,7 +1164,11 @@ function play(state: GameState, action: Action, rng: Rng) {
       if (state.players[who].cash < loan.due) fail(`Il faut ${money(loan.due)}.`);
       transfer(state, who, loan.lender, loan.due);
       state.loans = state.loans.filter((l) => l.id !== loan.id);
-      log(state, `${state.players[who].name} rembourse par anticipation le prêt n° ${loan.id} : ${money(loan.due)} à ${state.players[loan.lender].name}.`, "loan");
+      log(
+        state,
+        `${state.players[who].name} rembourse par anticipation le prêt n° ${loan.id} : ${money(loan.due)} à ${state.players[loan.lender].name}.`,
+        "loan",
+      );
       return;
     }
   }
@@ -990,7 +1191,11 @@ function settle(state: GameState) {
         state.resume = state.phase.t === "over" ? null : state.phase;
         state.phase = { t: "debt" };
         const next = state.obligations[0];
-        log(state, `${state.players[next.from].name} doit ${money(amountPaid(next.splits))} et n'a que ${money(state.players[next.from].cash)} : mode dette.`, "bankrupt");
+        log(
+          state,
+          `${state.players[next.from].name} doit ${money(amountPaid(next.splits))} et n'a que ${money(state.players[next.from].cash)} : mode dette.`,
+          "bankrupt",
+        );
       }
       return;
     }

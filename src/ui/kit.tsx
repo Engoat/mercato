@@ -23,7 +23,10 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center bg-black/65 p-4 backdrop-blur-sm" onMouseDown={onClose}>
+    <div
+      className="fixed inset-0 z-40 grid place-items-center bg-black/65 p-4 backdrop-blur-sm"
+      onMouseDown={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -33,7 +36,12 @@ export function Modal({
         <header className="flex items-center justify-between gap-4 border-b border-edge bg-sheet-2 px-5 py-3">
           <h2 className="display text-2xl font-semibold uppercase">{title}</h2>
           {onClose && (
-            <button type="button" onClick={onClose} className="rounded-lg px-2 text-2xl leading-none text-ink-2 hover:text-ink" aria-label="Fermer">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg px-2 text-2xl leading-none text-ink-2 hover:text-ink"
+              aria-label="Fermer"
+            >
               ×
             </button>
           )}
@@ -116,7 +124,11 @@ export function NumberField({
           step={step}
           onChange={(event) => onChange(Math.max(min, Math.floor(Number(event.target.value) || 0)))}
         />
-        {suffix && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-2">{suffix}</span>}
+        {suffix && (
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-2">
+            {suffix}
+          </span>
+        )}
       </span>
     </label>
   );

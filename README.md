@@ -46,12 +46,12 @@ dans [`PROMPT_FOOTPOLOY.md`](PROMPT_FOOTPOLOY.md). Les cas que ce document ne tr
 
 ## Code
 
-| Dossier | Contenu |
-|---|---|
-| `src/engine` | le moteur, en TypeScript pur, sans accès à l'écran : données, règles, réducteur `apply`, bot |
-| `src/ui` | l'interface React : accueil, plateau, panneaux, fenêtres |
-| `tests` | 92 tests `vitest` : loyers, constructions, parts, prêts, faillites, enchères, les 32 cartes, Relégation, et 200 parties automatiques avec vérification des invariants |
-| `scripts/parcours-navigateur.mjs` | une partie jouée en vrais clics dans Edge sans fenêtre, avec captures et relevé des erreurs de la console |
+| Dossier                           | Contenu                                                                                                                                                               |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/engine`                      | le moteur, en TypeScript pur, sans accès à l'écran : données, règles, réducteur `apply`, bot                                                                          |
+| `src/ui`                          | l'interface React : accueil, plateau, panneaux, fenêtres                                                                                                              |
+| `tests`                           | 92 tests `vitest` : loyers, constructions, parts, prêts, faillites, enchères, les 32 cartes, Relégation, et 200 parties automatiques avec vérification des invariants |
+| `scripts/parcours-navigateur.mjs` | une partie jouée en vrais clics dans Edge sans fenêtre, avec captures et relevé des erreurs de la console                                                             |
 
 ```
 npm test          # tous les tests (environ 2 minutes à cause des 200 parties)

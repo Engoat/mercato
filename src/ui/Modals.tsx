@@ -23,11 +23,23 @@ import { Modal, NumberField, PlayerChip, SpaceTag, groupSpaces } from "./kit";
 
 type Dispatch = (action: Action) => void;
 
-const STATUS_LABEL = { active: "actives", inactive: "inactives (aucune construction)", suspended: "suspendues (hypothèque)" } as const;
+const STATUS_LABEL = {
+  active: "actives",
+  inactive: "inactives (aucune construction)",
+  suspended: "suspendues (hypothèque)",
+} as const;
 
 // ----------------------------------------------------------------------------- space sheet
 
-export function SpaceSheet({ state, space, onClose }: { state: GameState; space: number; onClose: () => void }) {
+export function SpaceSheet({
+  state,
+  space,
+  onClose,
+}: {
+  state: GameState;
+  space: number;
+  onClose: () => void;
+}) {
   const s = BOARD[space];
   const holding = state.holdings[space];
   const band = s.kind === "club" ? GROUPS[s.group] : null;
@@ -41,12 +53,26 @@ export function SpaceSheet({ state, space, onClose }: { state: GameState; space:
       }
       onClose={onClose}
     >
-      {band && <p className="-mt-1 mb-3 text-sm text-ink-2">{band.league} · {band.colour}</p>}
+      {band && (
+        <p className="-mt-1 mb-3 text-sm text-ink-2">
+          {band.league} · {band.colour}
+        </p>
+      )}
       {s.kind === "club" && (
         <table className="w-full text-sm">
           <tbody>
-            {["Loyer nu", "1 Centre d'entraînement", "2 Centres", "3 Centres", "4 Centres", "Stade nouvelle génération"].map((label, level) => (
-              <tr key={label} className={`border-b border-edge ${holding.level === level && holding.owner !== null ? "font-bold text-stamp" : ""}`}>
+            {[
+              "Loyer nu",
+              "1 Centre d'entraînement",
+              "2 Centres",
+              "3 Centres",
+              "4 Centres",
+              "Stade nouvelle génération",
+            ].map((label, level) => (
+              <tr
+                key={label}
+                className={`border-b border-edge ${holding.level === level && holding.owner !== null ? "font-bold text-stamp" : ""}`}
+              >
                 <td className="py-1.5">{label}</td>
                 <td className="py-1.5 text-right">{money(s.rents[level])}</td>
               </tr>
@@ -54,24 +80,51 @@ export function SpaceSheet({ state, space, onClose }: { state: GameState; space:
           </tbody>
         </table>
       )}
-      {s.kind === "club" && <p className="mt-2 text-xs text-ink-2">Loyer nu doublé quand un président possède tout le championnat sans hypothèque.</p>}
+      {s.kind === "club" && (
+        <p className="mt-2 text-xs text-ink-2">
+          Loyer nu doublé quand un président possède tout le championnat sans hypothèque.
+        </p>
+      )}
       {s.kind === "stadium" && (
         <ul className="space-y-1 text-sm">
           {[1, 2, 3, 4].map((n) => (
             <li key={n} className="flex justify-between border-b border-edge py-1">
-              <span>{n} stade{n > 1 ? "s" : ""} possédé{n > 1 ? "s" : ""}</span>
+              <span>
+                {n} stade{n > 1 ? "s" : ""} possédé{n > 1 ? "s" : ""}
+              </span>
               <span>{money(CONFIG.stadiumRents[n])}</span>
             </li>
           ))}
         </ul>
       )}
-      {s.kind === "supplier" && <p className="text-sm">Loyer : total des dés × 4, ou × 10 si le même président possède Nike et Adidas.</p>}
-      {s.kind === "card" && <p className="text-sm">Tirez une carte {s.deck === "mercato" ? "Mercato" : "FIFA"}.</p>}
-      {s.kind === "tax" && <p className="text-sm">Payez {money(s.amount)}, versés dans la cagnotte de la Trêve Internationale.</p>}
-      {s.kind === "pot" && <p className="text-sm">S'arrêter ici rapporte toute la cagnotte : {money(state.pot)} en ce moment.</p>}
-      {s.kind === "start" && <p className="text-sm">Passer ou s'arrêter ici rapporte {money(CONFIG.tvRights)}.</p>}
-      {s.kind === "jail" && <p className="text-sm">Simple visite, sauf pour les relégués. Pour sortir : un double, {money(CONFIG.jailFine)} ou une carte Remontée directe.</p>}
-      {s.kind === "gotojail" && <p className="text-sm">Direction la Relégation, sans toucher les Droits TV.</p>}
+      {s.kind === "supplier" && (
+        <p className="text-sm">
+          Loyer : total des dés × 4, ou × 10 si le même président possède Nike et Adidas.
+        </p>
+      )}
+      {s.kind === "card" && (
+        <p className="text-sm">Tirez une carte {s.deck === "mercato" ? "Mercato" : "FIFA"}.</p>
+      )}
+      {s.kind === "tax" && (
+        <p className="text-sm">
+          Payez {money(s.amount)}, versés dans la cagnotte de la Trêve Internationale.
+        </p>
+      )}
+      {s.kind === "pot" && (
+        <p className="text-sm">S'arrêter ici rapporte toute la cagnotte : {money(state.pot)} en ce moment.</p>
+      )}
+      {s.kind === "start" && (
+        <p className="text-sm">Passer ou s'arrêter ici rapporte {money(CONFIG.tvRights)}.</p>
+      )}
+      {s.kind === "jail" && (
+        <p className="text-sm">
+          Simple visite, sauf pour les relégués. Pour sortir : un double, {money(CONFIG.jailFine)} ou une
+          carte Remontée directe.
+        </p>
+      )}
+      {s.kind === "gotojail" && (
+        <p className="text-sm">Direction la Relégation, sans toucher les Droits TV.</p>
+      )}
 
       {isProperty(s) && (
         <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
@@ -79,7 +132,10 @@ export function SpaceSheet({ state, space, onClose }: { state: GameState; space:
           <Fact label="Hypothèque" value={money(s.mortgage)} />
           {s.kind === "club" && <Fact label="Construction" value={money(s.build)} />}
           <Fact label="Levée d'hypothèque" value={money(unmortgageCost(space))} />
-          <Fact label="Propriétaire" value={holding.owner === null ? "La banque" : <PlayerChip state={state} id={holding.owner} />} />
+          <Fact
+            label="Propriétaire"
+            value={holding.owner === null ? "La banque" : <PlayerChip state={state} id={holding.owner} />}
+          />
           {holding.mortgaged && <Fact label="État" value={<span className="text-loss">Hypothéqué</span>} />}
         </dl>
       )}
@@ -109,15 +165,27 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
 
 // ----------------------------------------------------------------------------- my properties
 
-export function ManageModal({ state, who, dispatch, onClose }: { state: GameState; who: PlayerId; dispatch: Dispatch; onClose: () => void }) {
+export function ManageModal({
+  state,
+  who,
+  dispatch,
+  onClose,
+}: {
+  state: GameState;
+  who: PlayerId;
+  dispatch: Dispatch;
+  onClose: () => void;
+}) {
   const spaces = propertiesOf(state, who);
   const debt = state.phase.t === "debt";
   return (
     <Modal title="Mes propriétés" onClose={onClose} wide>
       <p className="mb-4 text-sm text-ink-2">
-        Stock de la banque : <b className="text-ink">{state.stock.centres}</b> Centres d'entraînement, <b className="text-ink">{state.stock.stadiums}</b> Stades
-        nouvelle génération. Revente à 50 % du coût.
-        {debt && <span className="text-stamp"> En mode dette, on peut vendre et hypothéquer, pas construire.</span>}
+        Stock de la banque : <b className="text-ink">{state.stock.centres}</b> Centres d'entraînement,{" "}
+        <b className="text-ink">{state.stock.stadiums}</b> Stades nouvelle génération. Revente à 50 % du coût.
+        {debt && (
+          <span className="text-stamp"> En mode dette, on peut vendre et hypothéquer, pas construire.</span>
+        )}
       </p>
       {spaces.length === 0 && <p className="text-ink-2">Aucune propriété pour l'instant.</p>}
       <div className="space-y-4">
@@ -137,19 +205,40 @@ export function ManageModal({ state, who, dispatch, onClose }: { state: GameStat
                 const unmortgage = unmortgageError(state, who, space);
                 const isClub = s.kind === "club";
                 return (
-                  <li key={space} className="flex flex-wrap items-center gap-2 border-b border-edge/60 px-4 py-2.5 last:border-0">
+                  <li
+                    key={space}
+                    className="flex flex-wrap items-center gap-2 border-b border-edge/60 px-4 py-2.5 last:border-0"
+                  >
                     <span className="min-w-36 flex-1 font-medium">
                       {s.name}
                       <span className="ml-2 text-xs text-ink-2">
-                        {holding.mortgaged ? "hypothéqué" : isClub ? (holding.level === 5 ? "Stade NG" : `${holding.level} Centre${holding.level > 1 ? "s" : ""}`) : ""}
+                        {holding.mortgaged
+                          ? "hypothéqué"
+                          : isClub
+                            ? holding.level === 5
+                              ? "Stade NG"
+                              : `${holding.level} Centre${holding.level > 1 ? "s" : ""}`
+                            : ""}
                       </span>
                     </span>
                     {isClub && (
                       <>
-                        <button type="button" className="btn btn-ghost py-1.5" disabled={!!build} title={build ?? undefined} onClick={() => dispatch({ t: "build", space })}>
+                        <button
+                          type="button"
+                          className="btn btn-ghost py-1.5"
+                          disabled={!!build}
+                          title={build ?? undefined}
+                          onClick={() => dispatch({ t: "build", space })}
+                        >
                           + {holding.level === 4 ? "Stade NG" : "Centre"} ({s.build})
                         </button>
-                        <button type="button" className="btn btn-ghost py-1.5" disabled={!!sell} title={sell ?? undefined} onClick={() => dispatch({ t: "sell", space })}>
+                        <button
+                          type="button"
+                          className="btn btn-ghost py-1.5"
+                          disabled={!!sell}
+                          title={sell ?? undefined}
+                          onClick={() => dispatch({ t: "sell", space })}
+                        >
                           − Revendre (+{s.build / 2})
                         </button>
                       </>
@@ -165,7 +254,13 @@ export function ManageModal({ state, who, dispatch, onClose }: { state: GameStat
                         Lever l'hypothèque (−{unmortgageCost(space)})
                       </button>
                     ) : (
-                      <button type="button" className="btn btn-ghost py-1.5" disabled={!!mortgage} title={mortgage ?? undefined} onClick={() => dispatch({ t: "mortgage", space })}>
+                      <button
+                        type="button"
+                        className="btn btn-ghost py-1.5"
+                        disabled={!!mortgage}
+                        title={mortgage ?? undefined}
+                        onClick={() => dispatch({ t: "mortgage", space })}
+                      >
                         Hypothéquer (+{isProperty(s) ? s.mortgage : 0})
                       </button>
                     )}
@@ -176,7 +271,9 @@ export function ManageModal({ state, who, dispatch, onClose }: { state: GameStat
           </section>
         ))}
       </div>
-      <p className="mt-4 text-xs text-ink-3">Survole un bouton grisé pour savoir pourquoi l'action n'est pas possible.</p>
+      <p className="mt-4 text-xs text-ink-3">
+        Survole un bouton grisé pour savoir pourquoi l'action n'est pas possible.
+      </p>
     </Modal>
   );
 }
@@ -185,15 +282,38 @@ export function ManageModal({ state, who, dispatch, onClose }: { state: GameStat
 
 const noAssets = (): Assets => ({ cash: 0, spaces: [], keepCards: [], shares: [] });
 
-function AssetsPicker({ state, who, assets, onChange }: { state: GameState; who: PlayerId; assets: Assets; onChange: (assets: Assets) => void }) {
+function AssetsPicker({
+  state,
+  who,
+  assets,
+  onChange,
+}: {
+  state: GameState;
+  who: PlayerId;
+  assets: Assets;
+  onChange: (assets: Assets) => void;
+}) {
   const player = state.players[who];
   const spaces = propertiesOf(state, who);
-  const held = state.holdings.flatMap((holding, space) => (holding.shares[who] ? [{ space, pct: holding.shares[who] }] : []));
+  const held = state.holdings.flatMap((holding, space) =>
+    holding.shares[who] ? [{ space, pct: holding.shares[who] }] : [],
+  );
   const toggle = (space: number) =>
-    onChange({ ...assets, spaces: assets.spaces.includes(space) ? assets.spaces.filter((s) => s !== space) : [...assets.spaces, space] });
+    onChange({
+      ...assets,
+      spaces: assets.spaces.includes(space)
+        ? assets.spaces.filter((s) => s !== space)
+        : [...assets.spaces, space],
+    });
   return (
     <div className="space-y-3">
-      <NumberField label={`Argent (sur ${money(player.cash)})`} value={assets.cash} max={player.cash} suffix="M€" onChange={(cash) => onChange({ ...assets, cash: Math.min(cash, player.cash) })} />
+      <NumberField
+        label={`Argent (sur ${money(player.cash)})`}
+        value={assets.cash}
+        max={player.cash}
+        suffix="M€"
+        onChange={(cash) => onChange({ ...assets, cash: Math.min(cash, player.cash) })}
+      />
       <div>
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-2">Propriétés</p>
         {spaces.length === 0 && <p className="text-sm text-ink-3">Aucune.</p>}
@@ -202,10 +322,21 @@ function AssetsPicker({ state, who, assets, onChange }: { state: GameState; who:
             const free = freeOfBuildings(state, space);
             return (
               <li key={space}>
-                <label className={`flex items-center gap-2 text-sm ${free ? "" : "opacity-40"}`} title={free ? undefined : "Son championnat a des constructions"}>
-                  <input type="checkbox" disabled={!free} checked={assets.spaces.includes(space)} onChange={() => toggle(space)} className="accent-[#d7263d]" />
+                <label
+                  className={`flex items-center gap-2 text-sm ${free ? "" : "opacity-40"}`}
+                  title={free ? undefined : "Son championnat a des constructions"}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={!free}
+                    checked={assets.spaces.includes(space)}
+                    onChange={() => toggle(space)}
+                    className="accent-[#d7263d]"
+                  />
                   <SpaceTag space={space} />
-                  {state.holdings[space].mortgaged && <span className="text-xs text-loss">hyp. (+{transferFee(space)} à payer)</span>}
+                  {state.holdings[space].mortgaged && (
+                    <span className="text-xs text-loss">hyp. (+{transferFee(space)} à payer)</span>
+                  )}
                 </label>
               </li>
             );
@@ -218,7 +349,9 @@ function AssetsPicker({ state, who, assets, onChange }: { state: GameState; who:
             type="checkbox"
             className="accent-[#d7263d]"
             checked={assets.keepCards.length > 0}
-            onChange={(event) => onChange({ ...assets, keepCards: event.target.checked ? [player.keepCards[0]] : [] })}
+            onChange={(event) =>
+              onChange({ ...assets, keepCards: event.target.checked ? [player.keepCards[0]] : [] })
+            }
           />
           Carte Remontée directe
         </label>
@@ -258,7 +391,19 @@ function otherPlayers(state: GameState, who: PlayerId) {
   return activePlayers(state).filter((id) => id !== who);
 }
 
-function PartnerSelect({ state, who, value, onChange, label = "Avec" }: { state: GameState; who: PlayerId; value: PlayerId; onChange: (id: PlayerId) => void; label?: string }) {
+function PartnerSelect({
+  state,
+  who,
+  value,
+  onChange,
+  label = "Avec",
+}: {
+  state: GameState;
+  who: PlayerId;
+  value: PlayerId;
+  onChange: (id: PlayerId) => void;
+  label?: string;
+}) {
   return (
     <label className="block">
       <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">{label}</span>
@@ -273,7 +418,17 @@ function PartnerSelect({ state, who, value, onChange, label = "Avec" }: { state:
   );
 }
 
-export function TradeModal({ state, who, dispatch, onClose }: { state: GameState; who: PlayerId; dispatch: Dispatch; onClose: () => void }) {
+export function TradeModal({
+  state,
+  who,
+  dispatch,
+  onClose,
+}: {
+  state: GameState;
+  who: PlayerId;
+  dispatch: Dispatch;
+  onClose: () => void;
+}) {
   const [partner, setPartner] = useState<PlayerId>(otherPlayers(state, who)[0]);
   const [give, setGive] = useState<Assets>(noAssets);
   const [get, setGet] = useState<Assets>(noAssets);
@@ -305,7 +460,8 @@ export function TradeModal({ state, who, dispatch, onClose }: { state: GameState
         </section>
       </div>
       <p className="mt-3 text-xs text-ink-3">
-        Un club change de mains sans ses parts : elles disparaissent. Recevoir une propriété hypothéquée coûte tout de suite 10 % de son hypothèque.
+        Un club change de mains sans ses parts : elles disparaissent. Recevoir une propriété hypothéquée coûte
+        tout de suite 10 % de son hypothèque.
       </p>
       <div className="mt-4 flex justify-end gap-2">
         <button type="button" className="btn btn-ghost" onClick={onClose}>
@@ -328,7 +484,17 @@ export function TradeModal({ state, who, dispatch, onClose }: { state: GameState
 
 // ----------------------------------------------------------------------------- loans
 
-export function LoanModal({ state, who, dispatch, onClose }: { state: GameState; who: PlayerId; dispatch: Dispatch; onClose: () => void }) {
+export function LoanModal({
+  state,
+  who,
+  dispatch,
+  onClose,
+}: {
+  state: GameState;
+  who: PlayerId;
+  dispatch: Dispatch;
+  onClose: () => void;
+}) {
   const debt = state.phase.t === "debt";
   const [partner, setPartner] = useState<PlayerId>(otherPlayers(state, who)[0]);
   const [borrowing, setBorrowing] = useState(debt);
@@ -356,17 +522,46 @@ export function LoanModal({ state, who, dispatch, onClose }: { state: GameState;
             </button>
           ))}
         </div>
-        <PartnerSelect state={state} who={who} value={partner} onChange={setPartner} label={borrowing ? "Prêteur" : "Emprunteur"} />
+        <PartnerSelect
+          state={state}
+          who={who}
+          value={partner}
+          onChange={setPartner}
+          label={borrowing ? "Prêteur" : "Emprunteur"}
+        />
         <div className="grid grid-cols-3 gap-2">
-          <NumberField label="Montant" value={amount} min={1} max={state.players[lender].cash} suffix="M€" onChange={setAmount} />
-          <NumberField label="Taux" value={rate} max={100} suffix="%" onChange={(value) => setRate(Math.min(100, value))} />
-          <NumberField label="Durée" value={turns} min={1} max={20} suffix="tours" onChange={(value) => setTurns(Math.min(20, Math.max(1, value)))} />
+          <NumberField
+            label="Montant"
+            value={amount}
+            min={1}
+            max={state.players[lender].cash}
+            suffix="M€"
+            onChange={setAmount}
+          />
+          <NumberField
+            label="Taux"
+            value={rate}
+            max={100}
+            suffix="%"
+            onChange={(value) => setRate(Math.min(100, value))}
+          />
+          <NumberField
+            label="Durée"
+            value={turns}
+            min={1}
+            max={20}
+            suffix="tours"
+            onChange={(value) => setTurns(Math.min(20, Math.max(1, value)))}
+          />
         </div>
         <div className="rounded-xl border border-stamp/30 bg-stamp/10 p-3 text-sm">
-          <b>{state.players[borrower].name}</b> reçoit {money(amount)} tout de suite et rembourse <b className="text-stamp">{money(due)}</b> au début de son{" "}
-          {turns === 1 ? "prochain tour" : `${turns + 1}e tour`} (le décompte baisse à la fin de chacun de ses tours).
+          <b>{state.players[borrower].name}</b> reçoit {money(amount)} tout de suite et rembourse{" "}
+          <b className="text-stamp">{money(due)}</b> au début de son{" "}
+          {turns === 1 ? "prochain tour" : `${turns + 1}e tour`} (le décompte baisse à la fin de chacun de ses
+          tours).
           <p className="mt-1 text-xs text-ink-2">
-            Le prêteur prend tout le risque : si l'emprunteur fait faillite, le prêt est annulé. {state.players[lender].name} a {money(state.players[lender].cash)}.
+            Le prêteur prend tout le risque : si l'emprunteur fait faillite, le prêt est annulé.{" "}
+            {state.players[lender].name} a {money(state.players[lender].cash)}.
           </p>
         </div>
         <div className="flex justify-end gap-2">
@@ -377,7 +572,10 @@ export function LoanModal({ state, who, dispatch, onClose }: { state: GameState;
             type="button"
             className="btn btn-stamp"
             onClick={() => {
-              dispatch({ t: "propose", offer: { t: "loan", from: who, to: partner, lender, borrower, amount, rate, turns } });
+              dispatch({
+                t: "propose",
+                offer: { t: "loan", from: who, to: partner, lender, borrower, amount, rate, turns },
+              });
               onClose();
             }}
           >
@@ -391,7 +589,14 @@ export function LoanModal({ state, who, dispatch, onClose }: { state: GameState;
           <h3 className="display mb-2 text-xl uppercase">Prêts en cours</h3>
           <ul className="space-y-2">
             {mine.map((loan) => (
-              <LoanRow key={loan.id} state={state} who={who} loanId={loan.id} dispatch={dispatch} onDone={onClose} />
+              <LoanRow
+                key={loan.id}
+                state={state}
+                who={who}
+                loanId={loan.id}
+                dispatch={dispatch}
+                onDone={onClose}
+              />
             ))}
           </ul>
         </div>
@@ -400,7 +605,19 @@ export function LoanModal({ state, who, dispatch, onClose }: { state: GameState;
   );
 }
 
-function LoanRow({ state, who, loanId, dispatch, onDone }: { state: GameState; who: PlayerId; loanId: number; dispatch: Dispatch; onDone: () => void }) {
+function LoanRow({
+  state,
+  who,
+  loanId,
+  dispatch,
+  onDone,
+}: {
+  state: GameState;
+  who: PlayerId;
+  loanId: number;
+  dispatch: Dispatch;
+  onDone: () => void;
+}) {
   const loan = state.loans.find((l) => l.id === loanId)!;
   const [mode, setMode] = useState<"none" | "discount" | "renegotiate">("none");
   const [amount, setAmount] = useState(Math.max(0, loan.due - 10));
@@ -411,10 +628,12 @@ function LoanRow({ state, who, loanId, dispatch, onDone }: { state: GameState; w
   return (
     <li className="rounded-xl border border-edge p-3 text-sm">
       <p>
-        N° {loan.id} · {iBorrow ? "je dois" : "on me doit"} <b>{money(loan.due)}</b> {iBorrow ? "à" : "de la part de"} <PlayerChip state={state} id={other} />
+        N° {loan.id} · {iBorrow ? "je dois" : "on me doit"} <b>{money(loan.due)}</b>{" "}
+        {iBorrow ? "à" : "de la part de"} <PlayerChip state={state} id={other} />
       </p>
       <p className="text-xs text-ink-2">
-        Prêté : {money(loan.principal)} à {loan.rate} % · {loan.turnsLeft <= 0 ? "échu" : `${loan.turnsLeft} tour(s) restant(s)`}
+        Prêté : {money(loan.principal)} à {loan.rate} % ·{" "}
+        {loan.turnsLeft <= 0 ? "échu" : `${loan.turnsLeft} tour(s) restant(s)`}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         {iBorrow && (
@@ -431,22 +650,39 @@ function LoanRow({ state, who, loanId, dispatch, onDone }: { state: GameState; w
           </button>
         )}
         {iBorrow && (
-          <button type="button" className="btn btn-ghost py-1" onClick={() => setMode(mode === "discount" ? "none" : "discount")}>
+          <button
+            type="button"
+            className="btn btn-ghost py-1"
+            onClick={() => setMode(mode === "discount" ? "none" : "discount")}
+          >
             Demander une remise
           </button>
         )}
-        <button type="button" className="btn btn-ghost py-1" onClick={() => setMode(mode === "renegotiate" ? "none" : "renegotiate")}>
+        <button
+          type="button"
+          className="btn btn-ghost py-1"
+          onClick={() => setMode(mode === "renegotiate" ? "none" : "renegotiate")}
+        >
           Renégocier
         </button>
       </div>
       {mode === "discount" && (
         <div className="mt-2 flex items-end gap-2">
-          <NumberField label="Je paie" value={amount} max={loan.due - 1} suffix="M€" onChange={(value) => setAmount(Math.min(loan.due - 1, value))} />
+          <NumberField
+            label="Je paie"
+            value={amount}
+            max={loan.due - 1}
+            suffix="M€"
+            onChange={(value) => setAmount(Math.min(loan.due - 1, value))}
+          />
           <button
             type="button"
             className="btn btn-stamp"
             onClick={() => {
-              dispatch({ t: "propose", offer: { t: "repay", from: who, to: other, loanId: loan.id, amount } });
+              dispatch({
+                t: "propose",
+                offer: { t: "repay", from: who, to: other, loanId: loan.id, amount },
+              });
               onDone();
             }}
           >
@@ -457,12 +693,21 @@ function LoanRow({ state, who, loanId, dispatch, onDone }: { state: GameState; w
       {mode === "renegotiate" && (
         <div className="mt-2 flex items-end gap-2">
           <NumberField label="Nouveau total dû" value={amount} suffix="M€" onChange={setAmount} />
-          <NumberField label="Tours restants" value={turnsLeft} min={1} max={20} onChange={(value) => setTurnsLeft(Math.min(20, Math.max(1, value)))} />
+          <NumberField
+            label="Tours restants"
+            value={turnsLeft}
+            min={1}
+            max={20}
+            onChange={(value) => setTurnsLeft(Math.min(20, Math.max(1, value)))}
+          />
           <button
             type="button"
             className="btn btn-stamp"
             onClick={() => {
-              dispatch({ t: "propose", offer: { t: "renegotiate", from: who, to: other, loanId: loan.id, due: amount, turnsLeft } });
+              dispatch({
+                t: "propose",
+                offer: { t: "renegotiate", from: who, to: other, loanId: loan.id, due: amount, turnsLeft },
+              });
               onDone();
             }}
           >
@@ -476,8 +721,20 @@ function LoanRow({ state, who, loanId, dispatch, onDone }: { state: GameState; w
 
 // ----------------------------------------------------------------------------- shares
 
-export function SharesModal({ state, who, dispatch, onClose }: { state: GameState; who: PlayerId; dispatch: Dispatch; onClose: () => void }) {
-  const clubs = state.holdings.flatMap((holding, space) => (BOARD[space].kind === "club" && holding.owner !== null ? [space] : []));
+export function SharesModal({
+  state,
+  who,
+  dispatch,
+  onClose,
+}: {
+  state: GameState;
+  who: PlayerId;
+  dispatch: Dispatch;
+  onClose: () => void;
+}) {
+  const clubs = state.holdings.flatMap((holding, space) =>
+    BOARD[space].kind === "club" && holding.owner !== null ? [space] : [],
+  );
   const [space, setSpace] = useState<number | null>(clubs[0] ?? null);
   const holding = space === null ? null : state.holdings[space];
   const owner = holding?.owner ?? null;
@@ -501,19 +758,29 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
 
   const validBuyer = buyers.includes(buyer) ? buyer : buyers[0];
   const involved = seller === who || validBuyer === who;
-  const room = seller === owner ? CONFIG.maxSharesTotal - sharesTotal(holding) : (holding.shares[seller] ?? 0);
+  const room =
+    seller === owner ? CONFIG.maxSharesTotal - sharesTotal(holding) : (holding.shares[seller] ?? 0);
   const partner = seller === who ? validBuyer : seller;
   const s = BOARD[space];
-  const sample = s.kind === "club" ? (holding.level > 0 ? rentFor(state, space, { dice: 7 }) : s.rents[1]) : 0;
-  const previewState: GameState = { ...state, holdings: state.holdings.map((h, i) => (i === space ? { ...h, level: Math.max(1, h.level), mortgaged: false, shares: { ...h.shares } } : h)) };
-  if (validBuyer !== owner) previewState.holdings[space].shares[validBuyer] = (previewState.holdings[space].shares[validBuyer] ?? 0) + Math.min(pct, room);
-  const thirdParty = activePlayers(state).find((id) => id !== owner && !(id in previewState.holdings[space].shares)) ?? -1;
+  const sample =
+    s.kind === "club" ? (holding.level > 0 ? rentFor(state, space, { dice: 7 }) : s.rents[1]) : 0;
+  const previewState: GameState = {
+    ...state,
+    holdings: state.holdings.map((h, i) =>
+      i === space ? { ...h, level: Math.max(1, h.level), mortgaged: false, shares: { ...h.shares } } : h,
+    ),
+  };
+  if (validBuyer !== owner)
+    previewState.holdings[space].shares[validBuyer] =
+      (previewState.holdings[space].shares[validBuyer] ?? 0) + Math.min(pct, room);
+  const thirdParty =
+    activePlayers(state).find((id) => id !== owner && !(id in previewState.holdings[space].shares)) ?? -1;
 
   return (
     <Modal title="Parts de clubs" onClose={onClose}>
       <p className="mb-4 text-sm text-ink-2">
-        Acheter des parts d'un club, c'est toucher une partie de ses loyers dès qu'il a au moins une construction. Les actionnaires ne dépassent jamais 49 % à eux
-        tous.
+        Acheter des parts d'un club, c'est toucher une partie de ses loyers dès qu'il a au moins une
+        construction. Les actionnaires ne dépassent jamais 49 % à eux tous.
       </p>
       <div className="space-y-3">
         <label className="block">
@@ -531,15 +798,22 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
           >
             {clubs.map((club) => (
               <option key={club} value={club}>
-                {BOARD[club].name} — {state.players[state.holdings[club].owner as PlayerId].name} ({sharesTotal(state.holdings[club])} % vendus)
+                {BOARD[club].name} — {state.players[state.holdings[club].owner as PlayerId].name} (
+                {sharesTotal(state.holdings[club])} % vendus)
               </option>
             ))}
           </select>
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">Vendeur</span>
-            <select className="field" value={seller} onChange={(event) => setSeller(Number(event.target.value))}>
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">
+              Vendeur
+            </span>
+            <select
+              className="field"
+              value={seller}
+              onChange={(event) => setSeller(Number(event.target.value))}
+            >
               {sellers.map((id) => (
                 <option key={id} value={id}>
                   {state.players[id].name} {id === owner ? "(propriétaire)" : `(${holding.shares[id]} %)`}
@@ -548,8 +822,14 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">Acheteur</span>
-            <select className="field" value={validBuyer} onChange={(event) => setBuyer(Number(event.target.value))}>
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">
+              Acheteur
+            </span>
+            <select
+              className="field"
+              value={validBuyer}
+              onChange={(event) => setBuyer(Number(event.target.value))}
+            >
               {buyers.map((id) => (
                 <option key={id} value={id}>
                   {state.players[id].name} {id === owner ? "(rachat : les parts disparaissent)" : ""}
@@ -557,7 +837,14 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
               ))}
             </select>
           </label>
-          <NumberField label={`Pourcentage (max ${room})`} value={pct} min={1} max={room} suffix="%" onChange={(value) => setPct(Math.min(Math.max(1, value), Math.max(1, room)))} />
+          <NumberField
+            label={`Pourcentage (max ${room})`}
+            value={pct}
+            min={1}
+            max={room}
+            suffix="%"
+            onChange={(value) => setPct(Math.min(Math.max(1, value), Math.max(1, room)))}
+          />
           <NumberField label="Prix" value={price} suffix="M€" onChange={setPrice} />
         </div>
         {validBuyer !== owner && sample > 0 && thirdParty >= 0 && (
@@ -571,7 +858,9 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
                 </li>
               ))}
             </ul>
-            <p className="mt-1 text-xs text-ink-2">Rien n'est versé tant que le club n'a aucune construction, ni pendant une hypothèque.</p>
+            <p className="mt-1 text-xs text-ink-2">
+              Rien n'est versé tant que le club n'a aucune construction, ni pendant une hypothèque.
+            </p>
           </div>
         )}
         {!involved && <p className="text-sm text-loss">Tu dois être le vendeur ou l'acheteur.</p>}
@@ -584,7 +873,10 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
             className="btn btn-stamp"
             disabled={!involved || room < 1}
             onClick={() => {
-              dispatch({ t: "propose", offer: { t: "shares", from: who, to: partner, seller, buyer: validBuyer, space, pct, price } });
+              dispatch({
+                t: "propose",
+                offer: { t: "shares", from: who, to: partner, seller, buyer: validBuyer, space, pct, price },
+              });
               onClose();
             }}
           >
@@ -598,7 +890,17 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
 
 // ----------------------------------------------------------------------------- card and victory
 
-export function CardModal({ state, card, player, onClose }: { state: GameState; card: string; player: number; onClose: () => void }) {
+export function CardModal({
+  state,
+  card,
+  player,
+  onClose,
+}: {
+  state: GameState;
+  card: string;
+  player: number;
+  onClose: () => void;
+}) {
   const c = CARD_BY_ID[card];
   const mercato = c.deck === "mercato";
   return (
@@ -609,7 +911,11 @@ export function CardModal({ state, card, player, onClose }: { state: GameState; 
         aria-label={`Carte ${mercato ? "Mercato" : "FIFA"}`}
       >
         <div className="rounded-[1.25rem] bg-page/95 p-6 text-center">
-          <p className={`display text-3xl font-extrabold uppercase tracking-widest ${mercato ? "text-sky-300" : "text-amber-300"}`}>{mercato ? "Mercato" : "FIFA"}</p>
+          <p
+            className={`display text-3xl font-extrabold uppercase tracking-widest ${mercato ? "text-sky-300" : "text-amber-300"}`}
+          >
+            {mercato ? "Mercato" : "FIFA"}
+          </p>
           <p className="mt-1 text-xs text-ink-2">
             tirée par <PlayerChip state={state} id={player} />
           </p>
@@ -639,7 +945,11 @@ export function Victory({ state, onNew }: { state: GameState; onNew: () => void 
       <div className="text-center">
         <IconTrophy className="mx-auto h-16 w-16 text-stamp" />
         <p className="logo-sticker mt-4 text-5xl">{state.players[winner].name}</p>
-        <p className="mt-1 text-ink-2">{state.phase.reason === "last" ? "dernier président en jeu" : `le plus riche après ${CONFIG.maxTurns} tours`}</p>
+        <p className="mt-1 text-ink-2">
+          {state.phase.reason === "last"
+            ? "dernier président en jeu"
+            : `le plus riche après ${CONFIG.maxTurns} tours`}
+        </p>
       </div>
       <table className="mt-6 w-full text-sm">
         <thead className="text-left text-xs uppercase tracking-wide text-ink-2">
@@ -657,7 +967,9 @@ export function Victory({ state, onNew }: { state: GameState; onNew: () => void 
               <td className="py-2 font-bold">{index + 1}</td>
               <td>
                 <PlayerChip state={state} id={player.id} />
-                {player.bankrupt && <span className="ml-2 text-xs text-loss">faillite n° {player.eliminatedRank}</span>}
+                {player.bankrupt && (
+                  <span className="ml-2 text-xs text-loss">faillite n° {player.eliminatedRank}</span>
+                )}
               </td>
               <td className="text-right">{money(player.stats.maxCash)}</td>
               <td className="text-right">{money(player.stats.rentReceived)}</td>

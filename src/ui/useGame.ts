@@ -70,34 +70,31 @@ export function useGame() {
     return () => clearTimeout(timer);
   }, [error]);
 
-  const animate = useCallback(
-    async (before: GameState, effects: Effect[]) => {
-      const positions = before.players.map((player) => player.position);
-      for (const effect of effects) {
-        if (effect.t === "dice") {
-          setView((v) => ({ ...v, rolling: true, dice: effect.dice }));
-          await sleep(600);
-          setView((v) => ({ ...v, rolling: false }));
-        } else if (effect.t === "move") {
-          if (effect.jump) {
-            positions[effect.player] = effect.to;
-            setView((v) => ({ ...v, positions: [...positions] }));
-            await sleep(250);
-            continue;
-          }
-          let at = effect.from;
-          while (at !== effect.to) {
-            at = (at + effect.direction + 40) % 40;
-            positions[effect.player] = at;
-            setView((v) => ({ ...v, positions: [...positions] }));
-            await sleep(110);
-          }
-          await sleep(120);
+  const animate = useCallback(async (before: GameState, effects: Effect[]) => {
+    const positions = before.players.map((player) => player.position);
+    for (const effect of effects) {
+      if (effect.t === "dice") {
+        setView((v) => ({ ...v, rolling: true, dice: effect.dice }));
+        await sleep(600);
+        setView((v) => ({ ...v, rolling: false }));
+      } else if (effect.t === "move") {
+        if (effect.jump) {
+          positions[effect.player] = effect.to;
+          setView((v) => ({ ...v, positions: [...positions] }));
+          await sleep(250);
+          continue;
         }
+        let at = effect.from;
+        while (at !== effect.to) {
+          at = (at + effect.direction + 40) % 40;
+          positions[effect.player] = at;
+          setView((v) => ({ ...v, positions: [...positions] }));
+          await sleep(110);
+        }
+        await sleep(120);
       }
-    },
-    [],
-  );
+    }
+  }, []);
 
   const dispatch = useCallback(
     async (action: Action) => {
@@ -161,7 +158,22 @@ export function useGame() {
     setCard(null);
   }, []);
 
-  return { state, view, busy, error, setError, card, closeCard: () => setCard(null), fast, setFast, dispatch, start, resume, quit, forget };
+  return {
+    state,
+    view,
+    busy,
+    error,
+    setError,
+    card,
+    closeCard: () => setCard(null),
+    fast,
+    setFast,
+    dispatch,
+    start,
+    resume,
+    quit,
+    forget,
+  };
 }
 
 export type GameApi = ReturnType<typeof useGame>;

@@ -7,7 +7,11 @@ import { IconBoot, IconGlobe, IconRedCard, IconRelegation, IconStadium, IconTax,
 import type { View } from "./useGame";
 
 /** Grid row and column (1-based) of each space, clockwise from Droits TV in the bottom-right corner. */
-export function place(index: number): { row: number; col: number; side: "bottom" | "left" | "top" | "right" | "corner" } {
+export function place(index: number): {
+  row: number;
+  col: number;
+  side: "bottom" | "left" | "top" | "right" | "corner";
+} {
   if (index === 0) return { row: 11, col: 11, side: "corner" };
   if (index < 10) return { row: 11, col: 11 - index, side: "bottom" };
   if (index === 10) return { row: 11, col: 1, side: "corner" };
@@ -64,7 +68,10 @@ function Pips({ value }: { value: number }) {
 export function Dice({ dice, rolling }: { dice: [number, number] | null; rolling: boolean }) {
   const faces = dice ?? [5, 6];
   return (
-    <div className={`flex gap-[1.6cqw] ${dice ? "" : "opacity-50"}`} aria-label={dice ? `Dés : ${faces[0]} et ${faces[1]}` : "Dés"}>
+    <div
+      className={`flex gap-[1.6cqw] ${dice ? "" : "opacity-50"}`}
+      aria-label={dice ? `Dés : ${faces[0]} et ${faces[1]}` : "Dés"}
+    >
       {faces.map((face, i) => (
         <div key={`${i}-${rolling}-${face}`} className={`die ${rolling ? "die-rolling" : ""}`}>
           <Pips value={face} />
@@ -78,14 +85,20 @@ function Buildings({ level }: { level: number }) {
   if (level === 0) return null;
   if (level === 5)
     return (
-      <span title="Stade nouvelle génération" className="rounded-[0.3cqw] bg-cover px-[0.35cqw] text-[0.9cqw] font-bold text-white">
+      <span
+        title="Stade nouvelle génération"
+        className="rounded-[0.3cqw] bg-cover px-[0.35cqw] text-[0.9cqw] font-bold text-white"
+      >
         SNG
       </span>
     );
   return (
     <span className="flex gap-[0.2cqw]" title={`${level} centre(s) d'entraînement`}>
       {Array.from({ length: level }, (_, i) => (
-        <span key={i} className="h-[0.9cqw] w-[0.9cqw] rounded-[0.15cqw] border-[0.12cqw] border-white bg-cover" />
+        <span
+          key={i}
+          className="h-[0.9cqw] w-[0.9cqw] rounded-[0.15cqw] border-[0.12cqw] border-white bg-cover"
+        />
       ))}
     </span>
   );
@@ -119,8 +132,16 @@ export function Board({
 
         // An owned club or stadium is a sticker stuck in its place; the rest are printed on the page.
         const stuck = collectable && owner !== null;
-        const look = side === "corner" || !collectable ? "slot slot-plain" : stuck ? `slot sticker ${shiny ? "foil" : ""}` : "slot";
-        const style: CSSProperties & Record<string, string> = { gridRow: String(row), gridColumn: String(col) };
+        const look =
+          side === "corner" || !collectable
+            ? "slot slot-plain"
+            : stuck
+              ? `slot sticker ${shiny ? "foil" : ""}`
+              : "slot";
+        const style: CSSProperties & Record<string, string> = {
+          gridRow: String(row),
+          gridColumn: String(col),
+        };
         if (league) {
           style["--league"] = league;
           style["--on-league"] = onColour(league);
@@ -141,7 +162,9 @@ export function Board({
               {side === "corner" ? (
                 <>
                   {CORNER_ICON[index]}
-                  <span className="display text-[1.55cqw] font-bold uppercase leading-none">{space.name}</span>
+                  <span className="display text-[1.55cqw] font-bold uppercase leading-none">
+                    {space.name}
+                  </span>
                   {index === 0 && <span className="text-[1cqw] font-semibold text-stamp">+{money(200)}</span>}
                 </>
               ) : (
@@ -157,16 +180,26 @@ export function Board({
                     </span>
                   )}
                   {space.kind !== "card" && (
-                    <span className={`display line-clamp-2 font-bold uppercase leading-[1.02] ${stuck ? "text-[1.2cqw]" : "text-[1.1cqw]"}`}>
+                    <span
+                      className={`display line-clamp-2 font-bold uppercase leading-[1.02] ${stuck ? "text-[1.2cqw]" : "text-[1.1cqw]"}`}
+                    >
                       {space.name}
                     </span>
                   )}
-                  {price !== null && !owner && <span className="text-[0.95cqw] font-semibold opacity-75">{price}</span>}
-                  {space.kind === "tax" && <span className="text-[0.95cqw] font-semibold text-loss">−{space.amount}</span>}
+                  {price !== null && !owner && (
+                    <span className="text-[0.95cqw] font-semibold opacity-75">{price}</span>
+                  )}
+                  {space.kind === "tax" && (
+                    <span className="text-[0.95cqw] font-semibold text-loss">−{space.amount}</span>
+                  )}
                   <Buildings level={holding.level} />
                   {shares.length > 0 && (
-                    <span className={`text-[0.8cqw] font-semibold ${sharesStatus(state, index) === "active" ? "" : "opacity-60"}`}>
-                      {shares.map(([id, pct]) => `${pct}% ${state.players[Number(id)].name.slice(0, 1)}`).join(" · ")}
+                    <span
+                      className={`text-[0.8cqw] font-semibold ${sharesStatus(state, index) === "active" ? "" : "opacity-60"}`}
+                    >
+                      {shares
+                        .map(([id, pct]) => `${pct}% ${state.players[Number(id)].name.slice(0, 1)}`)
+                        .join(" · ")}
                     </span>
                   )}
                 </>
@@ -185,7 +218,13 @@ export function Board({
               )}
             </span>
             {collectable && <span className="slot-number">{index}</span>}
-            {owner && <span className="owner-tab" style={{ background: owner.colour }} title={`Propriétaire : ${owner.name}`} />}
+            {owner && (
+              <span
+                className="owner-tab"
+                style={{ background: owner.colour }}
+                title={`Propriétaire : ${owner.name}`}
+              />
+            )}
             {holding.mortgaged && (
               <span className="absolute inset-0 grid place-items-center rounded-[0.4cqw] bg-ink/60 text-[1cqw] font-bold uppercase tracking-wide text-white">
                 Hypothéqué
