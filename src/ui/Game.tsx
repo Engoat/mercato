@@ -42,8 +42,8 @@ export function Game({ api, state }: { api: GameApi; state: GameState }) {
   // Keyboard: Space rolls, Enter ends the turn (§6.2).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
-      if (target.closest("input, select, textarea, [role=dialog]") || panel || sheet !== null || api.card)
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest("input, select, textarea, [role=dialog]") || panel || sheet !== null || api.card)
         return;
       if (event.code === "Space" && state.phase.t === "roll" && !state.offer) {
         event.preventDefault();

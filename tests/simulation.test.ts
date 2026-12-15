@@ -56,14 +56,18 @@ function playOut(seed: number) {
   return state;
 }
 
-describe("simulation : 200 parties automatiques (§7)", () => {
+// §7 asks for 200 games. They take about two minutes, so the everyday run (npm test) plays 20 of them
+// and the full set runs with npm run test:long, in CI and before a release.
+const GAMES = import.meta.env.MODE === "long" ? 200 : 20;
+
+describe(`simulation : ${GAMES} parties automatiques (§7)`, () => {
   it("toutes se terminent, sans qu'aucun invariant ne casse", () => {
     const endings = { last: 0, turns: 0 };
-    for (let seed = 1; seed <= 200; seed += 1) {
+    for (let seed = 1; seed <= GAMES; seed += 1) {
       const state = playOut(seed);
       if (state.phase.t === "over") endings[state.phase.reason] += 1;
       expect(state.turn).toBeLessThanOrEqual(CONFIG.maxTurns + 1);
     }
-    expect(endings.last + endings.turns).toBe(200);
+    expect(endings.last + endings.turns).toBe(GAMES);
   }, 600_000);
 });
