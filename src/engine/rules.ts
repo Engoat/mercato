@@ -5,24 +5,20 @@
 import { BOARD, CONFIG, GROUP_SPACES, type GroupId, SUPPLIERS, STADIUMS, isProperty } from "./data";
 import type { GameState, Holding, Party, PlayerId } from "./types";
 
-export function spaceName(space: number): string {
-  return BOARD[space].name;
-}
-
-export function groupOf(space: number): GroupId | null {
+function groupOf(space: number): GroupId | null {
   const s = BOARD[space];
   return s.kind === "club" ? s.group : null;
 }
 
-export function ownsGroup(state: GameState, player: PlayerId, group: GroupId): boolean {
+function ownsGroup(state: GameState, player: PlayerId, group: GroupId): boolean {
   return GROUP_SPACES[group].every((index) => state.holdings[index].owner === player);
 }
 
-export function groupHasMortgage(state: GameState, group: GroupId): boolean {
+function groupHasMortgage(state: GameState, group: GroupId): boolean {
   return GROUP_SPACES[group].some((index) => state.holdings[index].mortgaged);
 }
 
-export function groupHasBuildings(state: GameState, group: GroupId): boolean {
+function groupHasBuildings(state: GameState, group: GroupId): boolean {
   return GROUP_SPACES[group].some((index) => state.holdings[index].level > 0);
 }
 
@@ -37,7 +33,7 @@ export function sharesTotal(holding: Holding): number {
 }
 
 /** Shares pay only on a club with at least one building, and are suspended while it is mortgaged. */
-export function sharesActive(state: GameState, space: number): boolean {
+function sharesActive(state: GameState, space: number): boolean {
   const holding = state.holdings[space];
   return BOARD[space].kind === "club" && holding.level > 0 && !holding.mortgaged;
 }

@@ -18,7 +18,8 @@ function brokenInvariant(state: GameState, players: number): string | null {
     let total = 0;
     for (const pct of Object.values(holding.shares)) total += pct;
     if (total > CONFIG.maxSharesTotal) return "parts au-delà de 49 %";
-    if (holding.owner !== null && holding.shares[holding.owner] !== undefined) return "parts du propriétaire";
+    if (holding.owner !== null && Object.hasOwn(holding.shares, holding.owner))
+      return "parts du propriétaire";
   }
   if (state.stock.centres < 0 || state.stock.stadiums < 0) return "stock négatif";
   if (state.stock.centres + centres !== CONFIG.stockTrainingCentres) return "Centres créés ou perdus";

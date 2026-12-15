@@ -18,8 +18,8 @@ import {
   unmortgageCost,
   unmortgageError,
 } from "../engine/rules";
-import type { Action, Assets, GameState, PlayerId } from "../engine/types";
-import { Modal, NumberField, PlayerChip, SpaceTag, groupSpaces } from "./kit";
+import type { Action, Assets, GameState, Loan, PlayerId } from "../engine/types";
+import { Backdrop, Modal, NumberField, PlayerChip, SpaceTag, groupSpaces } from "./kit";
 
 type Dispatch = (action: Action) => void;
 
@@ -618,7 +618,23 @@ function LoanRow({
   dispatch: Dispatch;
   onDone: () => void;
 }) {
-  const loan = state.loans.find((l) => l.id === loanId)!;
+  const loan = state.loans.find((l) => l.id === loanId);
+  return loan ? <LoanItem state={state} who={who} loan={loan} dispatch={dispatch} onDone={onDone} /> : null;
+}
+
+function LoanItem({
+  state,
+  who,
+  loan,
+  dispatch,
+  onDone,
+}: {
+  state: GameState;
+  who: PlayerId;
+  loan: Loan;
+  dispatch: Dispatch;
+  onDone: () => void;
+}) {
   const [mode, setMode] = useState<"none" | "discount" | "renegotiate">("none");
   const [amount, setAmount] = useState(Math.max(0, loan.due - 10));
   const [turnsLeft, setTurnsLeft] = useState(Math.max(1, loan.turnsLeft + 2));
@@ -904,7 +920,7 @@ export function CardModal({
   const c = CARD_BY_ID[card];
   const mercato = c.deck === "mercato";
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={onClose}>
+    <Backdrop className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClose={onClose}>
       <div
         className={`card-flip w-full max-w-sm rounded-3xl p-1.5 shadow-2xl ${mercato ? "bg-gradient-to-br from-sky-300 to-sky-600" : "bg-gradient-to-br from-amber-200 to-amber-500"}`}
         role="dialog"
@@ -920,12 +936,13 @@ export function CardModal({
             tirée par <PlayerChip state={state} id={player} />
           </p>
           <p className="mt-6 text-lg leading-relaxed">« {c.text} »</p>
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- a dialog moves the focus inside it (WAI-ARIA dialog pattern) */}
           <button type="button" className="btn btn-stamp mt-6 w-full" onClick={onClose} autoFocus>
             OK
           </button>
         </div>
       </div>
-    </div>
+    </Backdrop>
   );
 }
 

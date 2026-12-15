@@ -39,7 +39,7 @@ describe("enchères (§3.3)", () => {
   });
 
   it("on joue à son tour, et on ne mise pas plus que son liquide", () => {
-    let s = opened();
+    const s = opened();
     expect(() => act(s, { t: "bid", player: 1, amount: 10 })).toThrow(/ton tour/);
     s.players[0].cash = 50;
     expect(() => act(s, { t: "bid", player: 0, amount: 60 })).toThrow(/liquide/);

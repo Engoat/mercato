@@ -28,7 +28,9 @@ for (let i = 0; i < 40; i++) {
   try {
     targets = await (await fetch("http://127.0.0.1:9333/json")).json();
     if (targets.some((t) => t.type === "page")) break;
-  } catch {}
+  } catch {
+    // Edge is still starting: try again.
+  }
   await sleep(250);
 }
 const page = targets.find((t) => t.type === "page");

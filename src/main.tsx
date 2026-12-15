@@ -8,10 +8,13 @@ import { useGame } from "./ui/useGame";
 function App() {
   const api = useGame();
   if (!api.state) return <Setup onStart={api.start} onResume={api.resume} error={api.error} />;
-  return <Game api={api} />;
+  return <Game api={api} state={api.state} />;
 }
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root");
+if (!root) throw new Error("index.html must contain #root");
+
+createRoot(root).render(
   <StrictMode>
     <App />
   </StrictMode>,

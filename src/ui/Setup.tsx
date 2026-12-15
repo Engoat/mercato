@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { CONFIG, PAWN_COLOURS } from "../engine/data";
 import type { Seat } from "../engine/game";
 import type { GameState } from "../engine/types";
+import { parseSavedGame } from "../engine/save";
 import { loadSave } from "./useGame";
 
 const DEFAULT_NAMES = ["Joueur 1", "Joueur 2", "Joueur 3", "Joueur 4", "Joueur 5", "Joueur 6"];
@@ -38,9 +39,8 @@ export function Setup({
 
   const importFile = async (file: File) => {
     try {
-      const state = JSON.parse(await file.text()) as GameState;
-      if (state.version !== 2 || !Array.isArray(state.players) || !Array.isArray(state.holdings))
-        throw new Error();
+      const state = parseSavedGame(await file.text());
+      if (!state) throw new Error("not a Mercato game");
       onResume(state);
     } catch {
       setImportError("Ce fichier n'est pas une partie de Mercato.");

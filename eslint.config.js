@@ -31,6 +31,9 @@ export default tseslint.config(
       "@typescript-eslint/switch-exhaustiveness-check": "error",
       "no-console": ["error", { allow: ["warn", "error"] }],
       eqeqeq: "error",
+      "@typescript-eslint/no-unused-vars": ["error", { varsIgnorePattern: "^_", argsIgnorePattern: "^_" }],
+      // Contradicts no-non-null-assertion from the strict set: keep explicit "as T" casts.
+      "@typescript-eslint/non-nullable-type-assertion-style": "off",
     },
   },
   {

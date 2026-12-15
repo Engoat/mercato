@@ -7,7 +7,7 @@ import { IconBoot, IconGlobe, IconRedCard, IconRelegation, IconStadium, IconTax,
 import type { View } from "./useGame";
 
 /** Grid row and column (1-based) of each space, clockwise from Droits TV in the bottom-right corner. */
-export function place(index: number): {
+function place(index: number): {
   row: number;
   col: number;
   side: "bottom" | "left" | "top" | "right" | "corner";
@@ -48,7 +48,7 @@ function onColour(hex: string): string {
 const tilt = (index: number) => `${(((index * 37) % 7) - 3) * 0.55}deg`;
 
 function Pips({ value }: { value: number }) {
-  const layout: Record<number, number[]> = {
+  const layout: Partial<Record<number, number[]>> = {
     1: [4],
     2: [0, 8],
     3: [0, 4, 8],

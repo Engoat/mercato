@@ -33,8 +33,7 @@ import type { GameApi } from "./useGame";
 
 type Panel = "manage" | "trade" | "loan" | "shares" | null;
 
-export function Game({ api }: { api: GameApi }) {
-  const state = api.state!;
+export function Game({ api, state }: { api: GameApi; state: GameState }) {
   const [sheet, setSheet] = useState<number | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [confirmQuit, setConfirmQuit] = useState(false);

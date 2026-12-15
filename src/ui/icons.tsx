@@ -1,6 +1,9 @@
 /** Line icons drawn for Mercato (24 × 24, stroke in the current colour), in place of emojis. */
 
-type IconProps = { className?: string; title?: string };
+interface IconProps {
+  className?: string;
+  title?: string;
+}
 
 function Svg({ className = "h-[1em] w-[1em]", title, children }: IconProps & { children: React.ReactNode }) {
   return (

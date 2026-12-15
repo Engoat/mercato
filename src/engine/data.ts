@@ -120,8 +120,6 @@ export const BOARD: Space[] = [
 ];
 
 export const JAIL = 10;
-export const POT = 20;
-export const START = 0;
 
 export function isProperty(space: Space): space is PropertySpace {
   return space.kind === "club" || space.kind === "stadium" || space.kind === "supplier";
@@ -140,7 +138,7 @@ export const SUPPLIERS = BOARD.flatMap((space, index) => (space.kind === "suppli
 
 // ----------------------------------------------------------------------------- cards
 
-export type CardEffect =
+type CardEffect =
   | { t: "moveTo"; space: number }
   | { t: "nearestStadium" }
   | { t: "nearestSupplier" }
@@ -153,7 +151,12 @@ export type CardEffect =
   | { t: "payEach"; amount: number }
   | { t: "collectEach"; amount: number };
 
-export type Card = { id: string; deck: Deck; text: string; effect: CardEffect };
+export interface Card {
+  id: string;
+  deck: Deck;
+  text: string;
+  effect: CardEffect;
+}
 
 export const CARDS: Card[] = [
   {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apply, newGame, type Seat } from "../engine/game";
 import { randomRng } from "../engine/rng";
+import { parseSavedGame } from "../engine/save";
 import { GameError, type Action, type Effect, type GameState } from "../engine/types";
 
 const SAVE_KEY = "mercato.partie";
@@ -11,9 +12,7 @@ const OLD_SAVE_KEY = "footpoloy.partie";
 export function loadSave(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY) ?? localStorage.getItem(OLD_SAVE_KEY);
-    if (!raw) return null;
-    const state = JSON.parse(raw) as GameState;
-    return state.version === 2 ? state : null;
+    return raw ? parseSavedGame(raw) : null;
   } catch {
     return null;
   }
@@ -51,8 +50,13 @@ export function useGame() {
       return false;
     }
   });
+  // The latest state, read by dispatch. It is written together with every setState, not during
+  // render: two quick actions must chain on each other, never both start from the same state.
   const stateRef = useRef(state);
-  stateRef.current = state;
+  const commit = useCallback((next: GameState | null) => {
+    stateRef.current = next;
+    setState(next);
+  }, []);
   const busyRef = useRef(false);
 
   const setFast = (value: boolean) => {
@@ -111,6 +115,7 @@ export function useGame() {
         throw caught;
       }
       writeSave(next);
+      stateRef.current = next;
       const cardEffect = [...next.effects].reverse().find((effect) => effect.t === "card");
       const dice = [...next.effects].reverse().find((effect) => effect.t === "dice");
       if (!fast && next.effects.some((effect) => effect.t === "dice" || effect.t === "move")) {
@@ -119,44 +124,50 @@ export function useGame() {
         await animate(current, next.effects);
         busyRef.current = false;
         setBusy(false);
-      } else if (dice && dice.t === "dice") {
+      } else if (dice?.t === "dice") {
         setView((v) => ({ ...v, dice: dice.dice }));
       }
       setView((v) => ({ ...v, positions: null, rolling: false }));
-      setState(next);
-      if (cardEffect && cardEffect.t === "card") setCard({ id: cardEffect.card, player: cardEffect.player });
+      commit(next);
+      if (cardEffect?.t === "card") setCard({ id: cardEffect.card, player: cardEffect.player });
     },
-    [animate, fast],
+    [animate, commit, fast],
   );
 
-  const start = useCallback((seats: Seat[]) => {
-    try {
-      const game = newGame(seats, randomRng);
-      writeSave(game);
-      setView({ positions: null, dice: null, rolling: false });
-      setState(game);
-    } catch (caught) {
-      if (caught instanceof GameError) setError(caught.message);
-      else throw caught;
-    }
-  }, []);
+  const start = useCallback(
+    (seats: Seat[]) => {
+      try {
+        const game = newGame(seats, randomRng);
+        writeSave(game);
+        setView({ positions: null, dice: null, rolling: false });
+        commit(game);
+      } catch (caught) {
+        if (caught instanceof GameError) setError(caught.message);
+        else throw caught;
+      }
+    },
+    [commit],
+  );
 
-  const resume = useCallback((game: GameState) => {
-    writeSave(game);
-    setView({ positions: null, dice: game.lastDice, rolling: false });
-    setState(game);
-  }, []);
+  const resume = useCallback(
+    (game: GameState) => {
+      writeSave(game);
+      setView({ positions: null, dice: game.lastDice, rolling: false });
+      commit(game);
+    },
+    [commit],
+  );
 
   const quit = useCallback(() => {
-    setState(null);
+    commit(null);
     setCard(null);
-  }, []);
+  }, [commit]);
 
   const forget = useCallback(() => {
     writeSave(null);
-    setState(null);
+    commit(null);
     setCard(null);
-  }, []);
+  }, [commit]);
 
   return {
     state,

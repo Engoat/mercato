@@ -16,7 +16,15 @@ import {
 } from "./rules";
 import type { Action, GameState, PlayerId, Rng } from "./types";
 
-const pick = <T>(items: T[], rng: Rng): T | undefined => items[Math.floor(rng() * items.length)];
+/** One item at random; the list must not be empty. */
+function pick<T>(items: T[], rng: Rng): T {
+  const item = items[Math.floor(rng() * items.length)];
+  if (item === undefined) throw new Error("pick: empty list");
+  return item;
+}
+
+/** One item at random, or undefined for an empty list. Draws from rng either way. */
+const pickOrNone = <T>(items: T[], rng: Rng): T | undefined => items[Math.floor(rng() * items.length)];
 
 function owned(state: GameState, player: PlayerId): number[] {
   return state.holdings.flatMap((holding, space) => (holding.owner === player ? [space] : []));
@@ -26,15 +34,15 @@ function assetMove(state: GameState, player: PlayerId, rng: Rng, appetite: numbe
   const spaces = owned(state, player);
   const buildable = spaces.filter((space) => buildError(state, player, space) === null);
   const cash = state.players[player].cash;
-  if (buildable.length && rng() < appetite && cash > 300) return { t: "build", space: pick(buildable, rng)! };
+  if (buildable.length && rng() < appetite && cash > 300) return { t: "build", space: pick(buildable, rng) };
   const unmortgage = spaces.filter((space) => unmortgageError(state, player, space) === null);
   if (unmortgage.length && rng() < appetite / 2 && cash > 500)
-    return { t: "unmortgage", space: pick(unmortgage, rng)! };
+    return { t: "unmortgage", space: pick(unmortgage, rng) };
   const loan = state.loans.find((l) => l.borrower === player && cash > l.due + 200);
   if (loan && rng() < 0.3) return { t: "repayLoan", loanId: loan.id };
 
   const others = activePlayers(state).filter((id) => id !== player);
-  const other = pick(others, rng);
+  const other = pickOrNone(others, rng);
   if (other !== undefined && rng() < 0.04) {
     // sell shares of one of its built clubs
     const club = spaces.find(
@@ -79,8 +87,8 @@ function assetMove(state: GameState, player: PlayerId, rng: Rng, appetite: numbe
       (space) => mortgageError(state, player, space) === null || state.holdings[space].mortgaged,
     );
     const theirs = owned(state, other).filter((space) => !state.holdings[space].level);
-    const give = pick(mine, rng);
-    const get = pick(theirs, rng);
+    const give = pickOrNone(mine, rng);
+    const get = pickOrNone(theirs, rng);
     if (give !== undefined && get !== undefined) {
       return {
         t: "propose",

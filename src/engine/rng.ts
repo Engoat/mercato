@@ -12,14 +12,10 @@ export function seeded(seed: number): Rng {
   };
 }
 
-/** Real games: the browser's cryptographic generator when there is one. */
+/** Real games: the cryptographic generator, present in every browser and in Node 24. */
 export const randomRng: Rng = () => {
-  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
-    const buffer = new Uint32Array(1);
-    crypto.getRandomValues(buffer);
-    return buffer[0] / 4294967296;
-  }
-  return Math.random();
+  const [value] = crypto.getRandomValues(new Uint32Array(1));
+  return value / 4294967296;
 };
 
 /** A generator that returns the given dice faces in order (1–6), for tests. */

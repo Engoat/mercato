@@ -43,7 +43,7 @@ export const money = (amount: number) => `${String(amount).replace(/\B(?=(\d{3})
 /** The generator of the action being played (set by apply, never stored in the state). */
 let currentRng: Rng = () => 0;
 
-export const LOG_LIMIT = 400;
+const LOG_LIMIT = 400;
 
 function fail(message: string): never {
   throw new GameError(message);
@@ -312,7 +312,7 @@ function land(state: GameState, player: PlayerId, context: RentContext) {
     case "jail":
       if (!p.inJail) log(state, `${p.name} est en simple visite.`, "move");
       return;
-    default:
+    case "start":
       return;
   }
 }
@@ -479,8 +479,8 @@ function addShares(state: GameState, space: number, holder: PlayerId, pct: numbe
 function removeShares(state: GameState, space: number, holder: PlayerId, pct: number) {
   const holding = state.holdings[space];
   const left = (holding.shares[holder] ?? 0) - pct;
-  if (left > 0) holding.shares[holder] = left;
-  else delete holding.shares[holder];
+  const { [holder]: _removed, ...others } = holding.shares;
+  holding.shares = left > 0 ? { ...others, [holder]: left } : others;
 }
 
 function sharesOf(state: GameState, player: PlayerId) {
@@ -766,7 +766,7 @@ function checkOffer(state: GameState, offer: Offer) {
     }
     case "repay": {
       const loan = state.loans.find((l) => l.id === offer.loanId);
-      if (!loan || loan.borrower !== offer.from || loan.lender !== offer.to) fail("Ce prêt n'existe pas.");
+      if (loan?.borrower !== offer.from || loan.lender !== offer.to) fail("Ce prêt n'existe pas.");
       if (!Number.isInteger(offer.amount) || offer.amount < 0 || offer.amount >= loan.due)
         fail("La remise doit être inférieure au total dû.");
       if (offer.amount > state.players[offer.from].cash) fail("Pas assez de liquide.");
@@ -886,7 +886,8 @@ function acceptOffer(state: GameState, offer: Offer) {
       return;
     }
     case "renegotiate": {
-      const loan = state.loans.find((l) => l.id === offer.loanId)!;
+      const loan = state.loans.find((l) => l.id === offer.loanId);
+      if (!loan) fail("Ce prêt n'existe plus.");
       loan.due = offer.due;
       loan.turnsLeft = offer.turnsLeft;
       log(
@@ -928,7 +929,7 @@ function needManager(state: GameState): PlayerId {
   return who;
 }
 
-function needPhase<T extends GameState["phase"]["t"]>(state: GameState, t: T) {
+function needPhase(state: GameState, t: GameState["phase"]["t"]) {
   if (state.offer) fail("Une proposition attend une réponse.");
   if (state.phase.t !== t) fail("Ce n'est pas le moment.");
 }
@@ -1160,7 +1161,7 @@ function play(state: GameState, action: Action, rng: Rng) {
       const who = needManager(state);
       if (state.phase.t === "debt") fail("Règle d'abord ta dette.");
       const loan = state.loans.find((l) => l.id === action.loanId);
-      if (!loan || loan.borrower !== who) fail("Ce prêt n'est pas le tien.");
+      if (loan?.borrower !== who) fail("Ce prêt n'est pas le tien.");
       if (state.players[who].cash < loan.due) fail(`Il faut ${money(loan.due)}.`);
       transfer(state, who, loan.lender, loan.due);
       state.loans = state.loans.filter((l) => l.id !== loan.id);

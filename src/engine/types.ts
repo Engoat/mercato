@@ -54,7 +54,7 @@ export interface Obligation {
   rent?: boolean;
 }
 
-export type Phase =
+type Phase =
   | { t: "roll" }
   | { t: "buy"; space: number }
   | {
