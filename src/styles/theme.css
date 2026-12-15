@@ -1,0 +1,18 @@
+/* Design tokens: the colours and fonts of the sticker album. */
+
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --color-page: #dde3e8; /* the album page */
+  --color-sheet: #f8fafb; /* a loose sheet laid on it */
+  --color-sheet-2: #eef2f5;
+  --color-cover: #14213d; /* the album's cover, around the board */
+  --color-ink: #121a26;
+  --color-ink-2: #4a5667;
+  --color-ink-3: #7f8a99;
+  --color-stamp: #d7263d; /* the club secretary's red stamp: actions that sign something */
+  --color-stamp-deep: #a51c2f;
+  --color-gain: #15803d;
+  --color-loss: #c2410c;
+  --color-edge: rgb(18 26 38 / 0.12);
+}

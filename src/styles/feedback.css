@@ -1,0 +1,33 @@
+/* ---------------------------------------------------------------- feedback */
+
+.flash-gain {
+  animation: gain 0.9s ease-out;
+}
+.flash-loss {
+  animation: loss 0.9s ease-out;
+}
+@keyframes gain {
+  0% {
+    color: var(--color-gain);
+  }
+}
+@keyframes loss {
+  0% {
+    color: var(--color-loss);
+  }
+}
+
+.card-flip {
+  animation: flip 0.55s ease-out;
+  transform-style: preserve-3d;
+}
+@keyframes flip {
+  0% {
+    transform: perspective(900px) rotateY(90deg) scale(0.9);
+    opacity: 0.2;
+  }
+  100% {
+    transform: perspective(900px) rotateY(0) scale(1);
+    opacity: 1;
+  }
+}

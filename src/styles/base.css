@@ -1,0 +1,41 @@
+/* Page, buttons, focus ring, the album paper and the display font. */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+:focus-visible {
+  outline: 2px solid var(--color-stamp);
+  outline-offset: 2px;
+}
+
+/* The printed page of the album: a faint ruled grid. */
+.album {
+  background:
+    linear-gradient(rgb(18 26 38 / 0.045) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgb(18 26 38 / 0.045) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--color-page);
+}
+
+.display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
