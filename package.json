@@ -16,7 +16,8 @@
     "test:coverage": "vitest run --coverage",
     "knip": "knip",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm test",
-    "test:long": "vitest run --mode long"
+    "test:long": "vitest run --mode long",
+    "test:browser": "node scripts/parcours-navigateur.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",

@@ -9,7 +9,7 @@ génération, encaissez les loyers. Deux mécaniques sont propres au jeu : les *
 
 ## Lancer le jeu
 
-Il faut [Node.js](https://nodejs.org) 20 ou plus récent.
+Il faut [Node.js](https://nodejs.org) 24 ou plus récent.
 
 - **Windows** : double-cliquez sur `start.bat`. Au premier lancement, il installe et compile le jeu, puis
   l'ouvre dans le navigateur.
@@ -29,7 +29,7 @@ s'exporte ou s'importe en fichier JSON.
 - « Vitesse rapide » coupe les animations.
 
 Le livret complet est dans [`docs/REGLES.md`](docs/REGLES.md). Les règles et les chiffres de référence sont
-dans [`PROMPT_FOOTPOLOY.md`](PROMPT_FOOTPOLOY.md). Les cas que ce document ne tranchait pas sont décrits dans
+dans [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md). Les cas que ce document ne tranchait pas sont décrits dans
 [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## En bref
@@ -46,20 +46,28 @@ dans [`PROMPT_FOOTPOLOY.md`](PROMPT_FOOTPOLOY.md). Les cas que ce document ne tr
 
 ## Code
 
-| Dossier                           | Contenu                                                                                                                                                               |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/engine`                      | le moteur, en TypeScript pur, sans accès à l'écran : données, règles, réducteur `apply`, bot                                                                          |
-| `src/ui`                          | l'interface React : accueil, plateau, panneaux, fenêtres                                                                                                              |
-| `tests`                           | 92 tests `vitest` : loyers, constructions, parts, prêts, faillites, enchères, les 32 cartes, Relégation, et 200 parties automatiques avec vérification des invariants |
-| `scripts/parcours-navigateur.mjs` | une partie jouée en vrais clics dans Edge sans fenêtre, avec captures et relevé des erreurs de la console                                                             |
+| Dossier                           | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core`                        | le moteur, en TypeScript pur, sans React ni accès à l'écran. `game.ts` aiguille chaque action vers son module de règles : `turn` (dés, Relégation, fin de tour), `landing` (déplacements, cases, cartes), `purchase` et `auction` (achats, enchères), `buildings`, `offers` (échanges, prêts, parts), `bankruptcy`, `money` (paiements, mode dette). `data.ts` porte le plateau et les cartes, `rules.ts` les calculs purs, `bot.ts` un joueur automatique. |
+| `src/features`                    | l'interface React, un dossier par fonctionnalité : `setup` (accueil), `game` (écran de jeu, état et animations dans `useGame`), `board`, `turn` (panneau d'action, enchère, faillite), `manage`, `offers`, `loans`, `shares`, `space`, `cards`, `players`, `journal`.                                                                                                                                                                                       |
+| `src/shared/ui`                   | les composants communs : fenêtre, puces de joueur et de case, champ numérique, icônes.                                                                                                                                                                                                                                                                                                                                                                      |
+| `src/styles`                      | le thème (couleurs, polices) et les styles par zone.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `tests`                           | les tests du moteur (loyers, constructions, parts, prêts, faillites, enchères, les 32 cartes, Relégation, parties automatiques) et de l'interface (`tests/ui`).                                                                                                                                                                                                                                                                                             |
+| `scripts/parcours-navigateur.mjs` | une partie jouée en vrais clics dans Edge sans fenêtre, avec captures et relevé des erreurs de la console.                                                                                                                                                                                                                                                                                                                                                  |
+| `docs`                            | `SPECIFICATION.md` (règles et chiffres de référence), `REGLES.md` (livret), `DECISIONS.md`, `TASKS.md`.                                                                                                                                                                                                                                                                                                                                                     |
 
 ```
-npm test          # tous les tests (environ 2 minutes à cause des 200 parties)
-npm run typecheck
+npm test              # tests rapides (20 parties automatiques), environ 25 s
+npm run test:long     # les 200 parties automatiques demandées par la spécification, environ 2 min
+npm run check         # types, lint, format, code mort et tests rapides
+npm run test:browser  # parcours dans Edge (après npm run build et npx vite preview --port 4178)
 ```
+
+La vérification automatique de GitHub (`.github/workflows/check.yml`) lance les types, le lint, le
+format, le code mort et les 200 parties à chaque envoi.
 
 Le moteur ne modifie jamais un état : `apply(état, action, dés)` en renvoie un nouveau. Les dés sont
-injectés, si bien que chaque partie et chaque test se rejouent à l'identique.
+passés en paramètre, si bien que chaque partie et chaque test se rejouent à l'identique.
 
 Aucun logo ni aucune marque réelle n'apparaît dans le jeu : seuls les noms des clubs sont écrits, avec les
 couleurs de leurs championnats.

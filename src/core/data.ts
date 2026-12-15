@@ -1,5 +1,5 @@
 /**
- * Everything printed on the board and on the cards, exactly as validated in PROMPT_FOOTPOLOY.md
+ * Everything printed on the board and on the cards, exactly as validated in docs/SPECIFICATION.md
  * (§1 board, §1.4 constants, §2 cards). Amounts in M€, integers.
  */
 
