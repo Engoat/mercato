@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { loadedDice } from "../src/engine/rng";
-import type { GameState } from "../src/engine/types";
+import { loadedDice } from "../src/core/rng";
+import type { GameState } from "../src/core/types";
 import { act, landOn, table } from "./helpers";
 
 const jailed = (): GameState => {

@@ -1,6 +1,6 @@
-import { Game } from "./Game";
-import { Setup } from "./Setup";
-import { useGame } from "./useGame";
+import { Game } from "../features/game/Game";
+import { useGame } from "../features/game/useGame";
+import { Setup } from "../features/setup/Setup";
 
 /** The whole game: the setup screen until a game starts, then the board. */
 export function App() {

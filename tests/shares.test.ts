@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sharesStatus, splitRent } from "../src/engine/rules";
-import type { Offer } from "../src/engine/types";
+import { sharesStatus, splitRent } from "../src/core/rules";
+import type { Offer } from "../src/core/types";
 import { act, landOn, own, table } from "./helpers";
 
 // Owner 0 (O), shareholders 1 (A) and 2 (C), third party 3 (B).

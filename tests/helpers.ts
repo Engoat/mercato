@@ -1,6 +1,6 @@
-import { apply, newGame } from "../src/engine/game";
-import { loadedDice, seeded } from "../src/engine/rng";
-import type { Action, GameState, PlayerId, Rng } from "../src/engine/types";
+import { apply, newGame } from "../src/core/game";
+import { loadedDice, seeded } from "../src/core/rng";
+import type { Action, GameState, PlayerId, Rng } from "../src/core/types";
 
 export const NAMES = ["Ana", "Bilal", "Chloé", "Dario", "Emma", "Farid"];
 const COLOURS = ["rouge", "bleu", "jaune", "violet", "orange", "cyan"];

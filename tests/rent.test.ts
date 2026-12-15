@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { rentFor } from "../src/engine/rules";
+import { rentFor } from "../src/core/rules";
 import { act, landOn, own, stack, table } from "./helpers";
-import { loadedDice } from "../src/engine/rng";
+import { loadedDice } from "../src/core/rng";
 
 describe("loyers (§3.4, §1.2, §1.3)", () => {
   it("loyer nu", () => {

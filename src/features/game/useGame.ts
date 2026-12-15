@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apply, newGame, type Seat } from "../engine/game";
-import { randomRng } from "../engine/rng";
-import { parseSavedGame } from "../engine/save";
-import { GameError, type Action, type Effect, type GameState } from "../engine/types";
+import { apply, newGame, type Seat } from "../../core/game";
+import { randomRng } from "../../core/rng";
+import { parseSavedGame } from "../../core/save";
+import { GameError, type Action, type Effect, type GameState } from "../../core/types";
 
 const SAVE_KEY = "mercato.partie";
+
 const FAST_KEY = "mercato.rapide";
+
 // The game was called FootPoloy before: a game saved under that name is picked up once.
 const OLD_SAVE_KEY = "footpoloy.partie";
 

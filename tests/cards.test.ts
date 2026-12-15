@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CARDS } from "../src/engine/data";
-import type { GameState } from "../src/engine/types";
+import { CARDS } from "../src/core/data";
+import type { GameState } from "../src/core/types";
 import { landOn, stack, table } from "./helpers";
 
 /** Draws `card` from Mercato (space 7) or FIFA (space 17), arriving with a 1 + 2. */

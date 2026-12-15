@@ -1,6 +1,6 @@
 /** Line icons drawn for Mercato (24 × 24, stroke in the current colour), in place of emojis. */
 
-interface IconProps {
+export interface IconProps {
   className?: string;
   title?: string;
 }

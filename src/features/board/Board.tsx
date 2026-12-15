@@ -1,10 +1,18 @@
 import type { CSSProperties, ReactNode } from "react";
-import { BOARD, GROUPS, type Space } from "../engine/data";
-import { money } from "../engine/game";
-import { sharesStatus } from "../engine/rules";
-import type { GameState } from "../engine/types";
-import { IconBoot, IconGlobe, IconRedCard, IconRelegation, IconStadium, IconTax, IconTv } from "./icons";
-import type { View } from "./useGame";
+import { BOARD, GROUPS, type Space } from "../../core/data";
+import { money } from "../../core/game";
+import { sharesStatus } from "../../core/rules";
+import type { GameState } from "../../core/types";
+import {
+  IconBoot,
+  IconGlobe,
+  IconRedCard,
+  IconRelegation,
+  IconStadium,
+  IconTax,
+  IconTv,
+} from "../../shared/ui/icons";
+import { type View } from "../game/useGame";
 
 /** Grid row and column (1-based) of each space, clockwise from Droits TV in the bottom-right corner. */
 function place(index: number): {
@@ -46,40 +54,6 @@ function onColour(hex: string): string {
 
 /** Each sticker is stuck a little crooked, always the same way for the same place. */
 const tilt = (index: number) => `${(((index * 37) % 7) - 3) * 0.55}deg`;
-
-function Pips({ value }: { value: number }) {
-  const layout: Partial<Record<number, number[]>> = {
-    1: [4],
-    2: [0, 8],
-    3: [0, 4, 8],
-    4: [0, 2, 6, 8],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 8],
-  };
-  return (
-    <>
-      {Array.from({ length: 9 }, (_, i) => (
-        <span key={i} style={{ visibility: layout[value]?.includes(i) ? "visible" : "hidden" }} />
-      ))}
-    </>
-  );
-}
-
-export function Dice({ dice, rolling }: { dice: [number, number] | null; rolling: boolean }) {
-  const faces = dice ?? [5, 6];
-  return (
-    <div
-      className={`flex gap-[1.6cqw] ${dice ? "" : "opacity-50"}`}
-      aria-label={dice ? `Dés : ${faces[0]} et ${faces[1]}` : "Dés"}
-    >
-      {faces.map((face, i) => (
-        <div key={`${i}-${rolling}-${face}`} className={`die ${rolling ? "die-rolling" : ""}`}>
-          <Pips value={face} />
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function Buildings({ level }: { level: number }) {
   if (level === 0) return null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildError, mortgageError, unmortgageCost } from "../src/engine/rules";
+import { buildError, mortgageError, unmortgageCost } from "../src/core/rules";
 import { act, own, table } from "./helpers";
 
 const ready = () => {

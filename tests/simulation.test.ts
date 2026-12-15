@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { botAction } from "../src/engine/bot";
-import { CONFIG } from "../src/engine/data";
-import { apply, newGame } from "../src/engine/game";
-import { seeded } from "../src/engine/rng";
-import { GameError, type GameState } from "../src/engine/types";
+import { botAction } from "../src/core/bot";
+import { CONFIG } from "../src/core/data";
+import { apply, newGame } from "../src/core/game";
+import { seeded } from "../src/core/rng";
+import { GameError, type GameState } from "../src/core/types";
 import { NAMES, moneyInPlay } from "./helpers";
 
 /** Plain checks (an expect per action would dominate the run time); returns the broken rule. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GameState, Offer } from "../src/engine/types";
+import type { GameState, Offer } from "../src/core/types";
 import { act, landOn, own, table } from "./helpers";
 
 const loan = (

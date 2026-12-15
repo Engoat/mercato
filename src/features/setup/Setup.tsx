@@ -1,10 +1,10 @@
-import { IconWhistle } from "./icons";
 import { useRef, useState } from "react";
-import { CONFIG, PAWN_COLOURS } from "../engine/data";
-import type { Seat } from "../engine/game";
-import type { GameState } from "../engine/types";
-import { parseSavedGame } from "../engine/save";
-import { loadSave } from "./useGame";
+import { CONFIG, PAWN_COLOURS } from "../../core/data";
+import type { Seat } from "../../core/game";
+import { parseSavedGame } from "../../core/save";
+import type { GameState } from "../../core/types";
+import { IconWhistle } from "../../shared/ui/icons";
+import { loadSave } from "../game/useGame";
 
 const DEFAULT_NAMES = ["Joueur 1", "Joueur 2", "Joueur 3", "Joueur 4", "Joueur 5", "Joueur 6"];
 

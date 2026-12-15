@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GameState } from "../src/engine/types";
+import type { GameState } from "../src/core/types";
 import { act, landOn, table } from "./helpers";
 
 const opened = (): GameState => {
