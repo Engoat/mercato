@@ -1,6 +1,6 @@
 # Mercato — Décisions hors document
 
-Cas que `PROMPT_FOOTPOLOY.md` ne tranche pas, et la décision retenue (la plus proche du jeu classique).
+Cas que les règles (`docs/REGLES.md`) ne tranchent pas, et la décision retenue (la plus proche du jeu classique).
 
 ## Version 2 (décembre 2026) : même jeu, code neuf
 
