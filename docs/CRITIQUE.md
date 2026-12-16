@@ -81,5 +81,4 @@ partant des branches non couvertes (`npm run test:coverage`).
 
 1. **Lot 3, événements typés** (point 1).
 2. **`noUncheckedIndexedAccess`** (point 4).
-3. **Nom du dossier** : il s'appelle encore `nouveau_monopoly` (et le dépôt distant `footpoloy`) alors
-   que le jeu s'appelle Mercato.
+3. ~~**Nom du dossier**~~ : fait le 2026-12-16, le dossier et le dépôt GitHub s'appellent `mercato`.
