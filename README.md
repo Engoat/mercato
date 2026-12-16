@@ -28,9 +28,8 @@ s'exporte ou s'importe en fichier JSON.
   passe l'écran.
 - « Vitesse rapide » coupe les animations.
 
-Le livret complet est dans [`docs/REGLES.md`](docs/REGLES.md). Les règles et les chiffres de référence sont
-dans [`PROMPT_FOOTPOLOY.md`](PROMPT_FOOTPOLOY.md). Les cas que ce document ne tranchait pas sont décrits dans
-[`docs/DECISIONS.md`](docs/DECISIONS.md).
+Le livret complet est dans [`docs/REGLES.md`](docs/REGLES.md). Les cas que les règles ne tranchaient pas sont décrits
+dans [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## En bref
 
