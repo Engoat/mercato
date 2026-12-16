@@ -1,6 +1,6 @@
 /**
- * Everything printed on the board and on the cards, exactly as validated in PROMPT_FOOTPOLOY.md
- * (§1 board, §1.4 constants, §2 cards). Amounts in M€, integers.
+ * Everything printed on the board and on the cards, as described in docs/REGLES.md.
+ * Amounts in M€, integers.
  */
 
 export const CONFIG = {
