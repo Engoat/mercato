@@ -55,3 +55,11 @@ Cas que `SPECIFICATION.md` ne tranche pas, et la décision retenue (la plus proc
 ### D-012 — Limite de 1000 tours
 
 **Décision** : un tour est un tour de table complet. Au-delà de 1000, le joueur à la plus grande valeur nette l'emporte. La valeur nette compte le liquide, les propriétés à leur prix (diminué de l'hypothèque si elles sont hypothéquées) et les constructions à leur coût.
+
+### D-013 — Carte tirée affichée avant son effet
+
+**Décision** : le moteur applique l'effet d'une carte dès qu'elle est tirée. L'interface montre la carte d'abord (pion arrêté sur la case, argent inchangé) et n'affiche l'effet (déplacement, paiement) qu'une fois la carte fermée, ou après quelques secondes pour une carte tirée par l'ordinateur.
+
+### D-014 — Propositions de l'ordinateur
+
+**Décision** : un joueur ordinateur fait au plus 1 à 3 propositions par tour selon son niveau, chacune cédant un peu plus que la précédente, puis attend au moins deux tours avant de reprendre l'initiative (sauf en mode dette). Le moteur compte ces propositions dans son profil (`proposals`).

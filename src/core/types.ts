@@ -15,6 +15,8 @@ export interface AiProfile {
   thrift: number;
   /** Turn of its last proposal, so that it never floods the table. */
   lastProposal: number;
+  /** Proposals made during that turn: each new one concedes a little more (absent in older saves). */
+  proposals?: number;
 }
 
 export interface Player {

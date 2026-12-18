@@ -78,31 +78,61 @@ export function useGame() {
     return () => clearTimeout(timer);
   }, [error]);
 
-  const animate = useCallback(async (before: GameState, effects: Effect[]) => {
-    const positions = before.players.map((player) => player.position);
-    for (const effect of effects) {
-      if (effect.t === "dice") {
-        setView((v) => ({ ...v, rolling: true, dice: effect.dice }));
-        await sleep(600);
-        setView((v) => ({ ...v, rolling: false }));
-      } else if (effect.t === "move") {
-        if (effect.jump) {
-          positions[effect.player] = effect.to;
-          setView((v) => ({ ...v, positions: [...positions] }));
-          await sleep(250);
-          continue;
-        }
-        let at = effect.from;
-        while (at !== effect.to) {
-          at = (at + effect.direction + 40) % 40;
-          positions[effect.player] = at;
-          setView((v) => ({ ...v, positions: [...positions] }));
-          await sleep(110);
-        }
-        await sleep(120);
-      }
-    }
+  // A drawn card waits on screen until it is closed; this resolves the wait.
+  const cardClosed = useRef<(() => void) | null>(null);
+  // Bumped whenever the game on screen is replaced: an animation still running for the old one stops.
+  const epoch = useRef(0);
+
+  const closeCard = useCallback(() => {
+    setCard(null);
+    const resolve = cardClosed.current;
+    cardClosed.current = null;
+    resolve?.();
   }, []);
+
+  /**
+   * Plays the effects of an action in order. A card is shown as soon as it is drawn, before what it
+   * does: the pawn waits on the card's space and the money has not moved yet; the rest (a move, a
+   * rent, a payment) follows once the card is closed.
+   */
+  const animate = useCallback(
+    async (before: GameState, effects: Effect[], quick: boolean, still: () => boolean) => {
+      const positions = before.players.map((player) => player.position);
+      for (const effect of effects) {
+        if (!still()) return;
+        if (effect.t === "dice") {
+          if (quick) {
+            setView((v) => ({ ...v, dice: effect.dice }));
+            continue;
+          }
+          setView((v) => ({ ...v, rolling: true, dice: effect.dice }));
+          await sleep(600);
+          setView((v) => ({ ...v, rolling: false }));
+        } else if (effect.t === "move") {
+          if (quick || effect.jump) {
+            positions[effect.player] = effect.to;
+            setView((v) => ({ ...v, positions: [...positions] }));
+            if (!quick) await sleep(250);
+            continue;
+          }
+          let at = effect.from;
+          while (at !== effect.to) {
+            at = (at + effect.direction + 40) % 40;
+            positions[effect.player] = at;
+            setView((v) => ({ ...v, positions: [...positions] }));
+            await sleep(110);
+          }
+          await sleep(120);
+        } else if (effect.t === "card") {
+          await new Promise<void>((resolve) => {
+            cardClosed.current = resolve;
+            setCard({ id: effect.card, player: effect.player });
+          });
+        }
+      }
+    },
+    [],
+  );
 
   const dispatch = useCallback(
     async (action: Action) => {
@@ -120,22 +150,38 @@ export function useGame() {
       }
       writeSave(next);
       stateRef.current = next;
-      const cardEffect = [...next.effects].reverse().find((effect) => effect.t === "card");
-      const dice = [...next.effects].reverse().find((effect) => effect.t === "dice");
-      if (!fast && next.effects.some((effect) => effect.t === "dice" || effect.t === "move")) {
+      const shown = next.effects.some(
+        (effect) => effect.t === "card" || (!fast && (effect.t === "dice" || effect.t === "move")),
+      );
+      if (shown) {
+        const run = epoch.current;
         busyRef.current = true;
         setBusy(true);
-        await animate(current, next.effects);
+        await animate(current, next.effects, fast, () => epoch.current === run);
+        // the game was left or replaced meanwhile: nothing of this action is shown any more
+        if (epoch.current !== run) return;
         busyRef.current = false;
         setBusy(false);
-      } else if (dice?.t === "dice") {
-        setView((v) => ({ ...v, dice: dice.dice }));
+      } else {
+        const dice = [...next.effects].reverse().find((effect) => effect.t === "dice");
+        if (dice?.t === "dice") setView((v) => ({ ...v, dice: dice.dice }));
       }
       setView((v) => ({ ...v, positions: null, rolling: false }));
       commit(next);
-      if (cardEffect?.t === "card") setCard({ id: cardEffect.card, player: cardEffect.player });
     },
     [animate, commit, fast],
+  );
+
+  /** A new game on screen: whatever was still showing for the previous one is dropped. */
+  const replace = useCallback(
+    (game: GameState | null) => {
+      epoch.current += 1;
+      busyRef.current = false;
+      setBusy(false);
+      closeCard();
+      commit(game);
+    },
+    [closeCard, commit],
   );
 
   // The computer plays whenever the game waits for one of its players, at a pace a human can follow.
@@ -158,9 +204,9 @@ export function useGame() {
   const cardOfAi = card !== null && Boolean(state?.players[card.player].ai);
   useEffect(() => {
     if (!cardOfAi) return;
-    const timer = setTimeout(() => setCard(null), fast ? 700 : 2600);
+    const timer = setTimeout(closeCard, fast ? 700 : 2600);
     return () => clearTimeout(timer);
-  }, [cardOfAi, card, fast]);
+  }, [cardOfAi, card, fast, closeCard]);
 
   const start = useCallback(
     (seats: Seat[]) => {
@@ -168,34 +214,32 @@ export function useGame() {
         const game = newGame(seats, randomRng);
         writeSave(game);
         setView({ positions: null, dice: null, rolling: false });
-        commit(game);
+        replace(game);
       } catch (caught) {
         if (caught instanceof GameError) setError(caught.message);
         else throw caught;
       }
     },
-    [commit],
+    [replace],
   );
 
   const resume = useCallback(
     (game: GameState) => {
       writeSave(game);
       setView({ positions: null, dice: game.lastDice, rolling: false });
-      commit(game);
+      replace(game);
     },
-    [commit],
+    [replace],
   );
 
   const quit = useCallback(() => {
-    commit(null);
-    setCard(null);
-  }, [commit]);
+    replace(null);
+  }, [replace]);
 
   const forget = useCallback(() => {
     writeSave(null);
-    commit(null);
-    setCard(null);
-  }, [commit]);
+    replace(null);
+  }, [replace]);
 
   return {
     state,
@@ -205,7 +249,7 @@ export function useGame() {
     error,
     setError,
     card,
-    closeCard: () => setCard(null),
+    closeCard,
     fast,
     setFast,
     dispatch,

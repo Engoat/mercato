@@ -232,7 +232,10 @@ export function propose(state: GameState, action: ActionOf<"propose">) {
   checkOffer(state, action.offer);
   state.offer = structuredClone(action.offer);
   const ai = state.players[action.offer.from].ai;
-  if (ai) ai.lastProposal = state.turn;
+  if (ai) {
+    ai.proposals = ai.lastProposal === state.turn ? (ai.proposals ?? 0) + 1 : 1;
+    ai.lastProposal = state.turn;
+  }
   return;
 }
 
