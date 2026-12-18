@@ -2,11 +2,19 @@
 import { BOARD, CARDS, CONFIG } from "./data";
 import { fail, log, money } from "./journal";
 import { die, shuffle } from "./rng";
-import type { GameState, LogEntry, Rng } from "./types";
+import type { AiLevel, GameState, LogEntry, Rng } from "./types";
 
 export interface Seat {
   name: string;
   colour: string;
+  /** A computer player. */
+  ai?: AiLevel;
+}
+
+/** The character of a computer player, drawn once; nothing for a human. */
+function aiFields(level: AiLevel | undefined, rng: Rng) {
+  if (!level) return {};
+  return { ai: { level, boldness: rng(), greed: rng(), thrift: rng(), lastProposal: 0 } };
 }
 
 export function newGame(seats: Seat[], rng: Rng): GameState {
@@ -51,6 +59,7 @@ export function newGame(seats: Seat[], rng: Rng): GameState {
       id,
       name: names[seat],
       colour: seats[seat].colour,
+      ...aiFields(seats[seat].ai, rng),
       cash: CONFIG.startingCash,
       position: 0,
       inJail: false,

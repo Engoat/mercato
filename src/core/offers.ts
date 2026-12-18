@@ -231,6 +231,8 @@ export function propose(state: GameState, action: ActionOf<"propose">) {
   if (state.offer) fail("Une proposition attend déjà une réponse.");
   checkOffer(state, action.offer);
   state.offer = structuredClone(action.offer);
+  const ai = state.players[action.offer.from].ai;
+  if (ai) ai.lastProposal = state.turn;
   return;
 }
 

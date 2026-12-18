@@ -14,6 +14,7 @@ export function OfferBox({
   dispatch: (action: Parameters<GameApi["dispatch"]>[0]) => void;
 }) {
   const to = state.players[offer.to];
+  const fromAi = Boolean(state.players[offer.from].ai);
   const titles = {
     trade: "Proposition d'échange",
     loan: "Proposition de prêt",
@@ -28,7 +29,11 @@ export function OfferBox({
         De <PlayerChip state={state} id={offer.from} /> à <PlayerChip state={state} id={offer.to} />
       </p>
       <div className="mt-3 rounded-xl bg-ink/5 p-3 text-sm">{describeOffer(state, offer)}</div>
-      <p className="mt-3 text-sm text-ink-2">Passe l'écran à {to.name} pour qu'il réponde.</p>
+      <p className="mt-3 text-sm text-ink-2">
+        {fromAi
+          ? `${state.players[offer.from].name} (ordinateur) attend la réponse de ${to.name}.`
+          : `Passe l'écran à ${to.name} pour qu'il réponde.`}
+      </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className="btn btn-stamp" onClick={() => dispatch({ t: "accept" })}>
           {to.name} accepte
@@ -36,13 +41,15 @@ export function OfferBox({
         <button type="button" className="btn btn-ghost" onClick={() => dispatch({ t: "refuse" })}>
           {to.name} refuse
         </button>
-        <button
-          type="button"
-          className="btn btn-ghost text-ink-2"
-          onClick={() => dispatch({ t: "cancelOffer" })}
-        >
-          Retirer
-        </button>
+        {!fromAi && (
+          <button
+            type="button"
+            className="btn btn-ghost text-ink-2"
+            onClick={() => dispatch({ t: "cancelOffer" })}
+          >
+            Retirer
+          </button>
+        )}
       </div>
     </Box>
   );

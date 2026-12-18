@@ -22,13 +22,21 @@ export function Game({ api, state }: { api: GameApi; state: GameState }) {
   const [sheet, setSheet] = useState<number | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [confirmQuit, setConfirmQuit] = useState(false);
-  const who = manager(state);
+  const seatToManage = manager(state);
+  // Only a human manages assets: the computer's turn is played by the game itself.
+  const who = seatToManage !== null && !state.players[seatToManage].ai ? seatToManage : null;
 
   // Keyboard: Space rolls, Enter ends the turn (§6.2).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("input, select, textarea, [role=dialog]") || panel || sheet !== null || api.card)
+      if (
+        target?.closest("input, select, textarea, [role=dialog]") ||
+        panel ||
+        sheet !== null ||
+        api.card ||
+        api.aiTurn
+      )
         return;
       if (event.code === "Space" && state.phase.t === "roll" && !state.offer) {
         event.preventDefault();
@@ -120,8 +128,8 @@ export function Game({ api, state }: { api: GameApi; state: GameState }) {
 
         <ActionPanel state={state} api={api} onOpen={setPanel} />
         {who !== null && <ManageBar state={state} who={who} onOpen={setPanel} busy={api.busy} />}
-        <PlayerCard state={state} player={state.players[who ?? state.active]} highlight />
-        <Others state={state} except={who ?? state.active} />
+        <PlayerCard state={state} player={state.players[seatToManage ?? state.active]} highlight />
+        <Others state={state} except={seatToManage ?? state.active} />
         <Journal state={state} />
       </aside>
 

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { aiAction } from "../../core/ai";
 import { apply, newGame, type Seat } from "../../core/game";
 import { randomRng } from "../../core/rng";
+import { actor } from "../../core/rules";
 import { parseSavedGame } from "../../core/save";
 import { GameError, type Action, type Effect, type GameState } from "../../core/types";
 
@@ -136,6 +138,30 @@ export function useGame() {
     [animate, commit, fast],
   );
 
+  // The computer plays whenever the game waits for one of its players, at a pace a human can follow.
+  const waitingFor = state && state.phase.t !== "over" ? actor(state) : null;
+  const aiTurn = state !== null && waitingFor !== null && Boolean(state.players[waitingFor].ai);
+  useEffect(() => {
+    if (!aiTurn || busy || card) return;
+    const timer = setTimeout(
+      () => {
+        const current = stateRef.current;
+        const action = current && aiAction(current, randomRng);
+        if (action) void dispatch(action);
+      },
+      fast ? 120 : 500 + Math.random() * 900,
+    );
+    return () => clearTimeout(timer);
+  }, [state, aiTurn, busy, card, fast, dispatch]);
+
+  // A card drawn by the computer closes by itself once the table has had time to read it.
+  const cardOfAi = card !== null && Boolean(state?.players[card.player].ai);
+  useEffect(() => {
+    if (!cardOfAi) return;
+    const timer = setTimeout(() => setCard(null), fast ? 700 : 2600);
+    return () => clearTimeout(timer);
+  }, [cardOfAi, card, fast]);
+
   const start = useCallback(
     (seats: Seat[]) => {
       try {
@@ -175,6 +201,7 @@ export function useGame() {
     state,
     view,
     busy,
+    aiTurn,
     error,
     setError,
     card,

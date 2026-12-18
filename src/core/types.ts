@@ -4,6 +4,19 @@ export type PlayerId = number;
 /** Who money goes to or comes from: a player, the bank, or the Trêve Internationale pot. */
 export type Party = PlayerId | "bank" | "pot";
 
+export type AiLevel = "facile" | "moyen" | "difficile" | "expert";
+
+/** A computer player: its level, the character drawn for it at the start, and when it last proposed. */
+export interface AiProfile {
+  level: AiLevel;
+  /** Characters between 0 and 1: risk taking, hunger for leagues and buildings, closeness with money. */
+  boldness: number;
+  greed: number;
+  thrift: number;
+  /** Turn of its last proposal, so that it never floods the table. */
+  lastProposal: number;
+}
+
 export interface Player {
   id: PlayerId;
   name: string;
@@ -16,6 +29,8 @@ export interface Player {
   /** "Remontée directe" cards held (card ids). */
   keepCards: string[];
   bankrupt: boolean;
+  /** Played by the computer (absent for a human, and in games saved before the computer players). */
+  ai?: AiProfile;
   /** Order of elimination: 1 for the first player out. */
   eliminatedRank: number | null;
   stats: { maxCash: number; rentReceived: number; propertiesBought: number };

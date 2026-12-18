@@ -2,11 +2,19 @@ import { useRef, useState } from "react";
 import { CONFIG, PAWN_COLOURS } from "../../core/data";
 import type { Seat } from "../../core/game";
 import { parseSavedGame } from "../../core/save";
-import type { GameState } from "../../core/types";
+import type { AiLevel, GameState } from "../../core/types";
 import { IconWhistle } from "../../shared/ui/icons";
 import { loadSave } from "../game/useGame";
 
 const DEFAULT_NAMES = ["Joueur 1", "Joueur 2", "Joueur 3", "Joueur 4", "Joueur 5", "Joueur 6"];
+const AI_NAMES = [
+  "Ordinateur 1",
+  "Ordinateur 2",
+  "Ordinateur 3",
+  "Ordinateur 4",
+  "Ordinateur 5",
+  "Ordinateur 6",
+];
 
 export function Setup({
   onStart,
@@ -34,7 +42,8 @@ export function Setup({
     setSeats([...seats, { name: "", colour: free?.hex ?? PAWN_COLOURS[0].hex }]);
   };
 
-  const names = seats.map((seat, index) => seat.name.trim() || DEFAULT_NAMES[index]);
+  const names = seats.map((seat, index) => seat.name.trim() || (seat.ai ? AI_NAMES : DEFAULT_NAMES)[index]);
+  const noHuman = seats.every((seat) => seat.ai);
   const duplicate = new Set(names.map((name) => name.toLowerCase())).size !== names.length;
 
   const importFile = async (file: File) => {
@@ -83,12 +92,28 @@ export function Setup({
                 <span className="display w-6 text-xl text-ink-2">{index + 1}</span>
                 <input
                   className="field min-w-40 flex-1"
-                  placeholder={DEFAULT_NAMES[index]}
+                  placeholder={(seat.ai ? AI_NAMES : DEFAULT_NAMES)[index]}
                   value={seat.name}
                   maxLength={16}
                   aria-label={`Nom du joueur ${index + 1}`}
                   onChange={(event) => update(index, { name: event.target.value })}
                 />
+                <select
+                  className="field w-auto"
+                  value={seat.ai ?? "humain"}
+                  aria-label={`Type du joueur ${index + 1}`}
+                  onChange={(event) =>
+                    update(index, {
+                      ai: event.target.value === "humain" ? undefined : (event.target.value as AiLevel),
+                    })
+                  }
+                >
+                  <option value="humain">Humain</option>
+                  <option value="facile">IA facile</option>
+                  <option value="moyen">IA moyenne</option>
+                  <option value="difficile">IA difficile</option>
+                  <option value="expert">IA experte</option>
+                </select>
                 <div className="flex gap-1.5" role="radiogroup" aria-label={`Couleur du joueur ${index + 1}`}>
                   {PAWN_COLOURS.map((colour) => {
                     const taken = seats.some((other, i) => i !== index && other.colour === colour.hex);
@@ -134,16 +159,18 @@ export function Setup({
             <button
               type="button"
               className="btn btn-stamp px-6 py-3 text-base"
-              disabled={duplicate}
+              disabled={duplicate || noHuman}
               onClick={() => onStart(seats.map((seat, index) => ({ ...seat, name: names[index] })))}
             >
               <IconWhistle className="h-5 w-5" /> Coup d'envoi
             </button>
           </div>
           {duplicate && <p className="mt-3 text-sm text-loss">Deux joueurs ont le même nom.</p>}
+          {noHuman && <p className="mt-3 text-sm text-loss">Il faut au moins un joueur humain.</p>}
           {error && <p className="mt-3 text-sm text-loss">{error}</p>}
           <p className="mt-4 text-xs text-ink-3">
-            Chaque joueur lance les dés : le plus haut total commence. Chacun reçoit {CONFIG.startingCash} M€.
+            Seul ? Choisissez un niveau d'IA pour les autres sièges : l'ordinateur joue pour eux. Chaque
+            joueur lance les dés : le plus haut total commence. Chacun reçoit {CONFIG.startingCash} M€.
           </p>
         </section>
 

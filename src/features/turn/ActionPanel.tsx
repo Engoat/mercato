@@ -9,6 +9,7 @@ import type { Panel } from "../game/types";
 import { type GameApi } from "../game/useGame";
 import { OfferBox } from "../offers/OfferBox";
 import { AuctionBox } from "./AuctionBox";
+import { AiBox } from "./AiBox";
 import { BankruptButton } from "./BankruptButton";
 
 export function ActionPanel({
@@ -24,6 +25,8 @@ export function ActionPanel({
   const me = state.players[state.active];
   const busy = api.busy;
   const dispatch = (action: Parameters<GameApi["dispatch"]>[0]) => void api.dispatch(action);
+
+  if (api.aiTurn) return <AiBox state={state} />;
 
   if (state.offer) return <OfferBox state={state} offer={state.offer} dispatch={dispatch} />;
 
